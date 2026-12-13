@@ -93,7 +93,7 @@ h1{font-family:var(--sans);font-weight:200;letter-spacing:-.035em;margin:0;text-
 .foot a{color:var(--ink3)}
 
 .card{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}
-.card img,.card .noimg{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--bg2);border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.card img,.card .noimg{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:var(--bg2);border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 .card .ct{font-weight:300;letter-spacing:-.02em;line-height:1.15}
 .card .cw{color:var(--ink2);font-size:14px}
 .empty{font-weight:300;line-height:1.5;color:var(--ink2);margin:0}

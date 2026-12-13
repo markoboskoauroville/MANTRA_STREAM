@@ -53,7 +53,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=5">${extra}</head>`;
+<link rel="stylesheet" href="/site.css?v=6">${extra}</head>`;
 const TOP = (pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a>${pill}</header>`;
 const FOOT = `<footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a></footer>`;
 export function eventHtml(e, origin, preview = false) {
