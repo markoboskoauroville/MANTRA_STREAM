@@ -65,7 +65,39 @@
     $('en-box').open = !!(e && (e.titleEn || e.textEn || e.placeEn));
     $('view').hidden = !e; $('dup').hidden = !e; $('del').hidden = !e; if (e) $('view').href = '/' + e.slug;
     showPoster(e && e.poster ? '/poster/' + e.slug + '.jpg?v=' + e.poster : null); $('f-title').focus();
+    loadObs(e);
   }
+  // ---------- OBS / streaming software: the event's own stream key (masked; Show, Copy, New random key) ----------
+  var obsVals = {}, MASK = '••••••••••••••••••••••••';
+  function setCode(id, v, secret) { obsVals[id] = v || ''; var c = $(id); c.dataset.shown = ''; c.textContent = secret && v ? MASK : (v || '—'); var b = document.querySelector('[data-show="' + id + '"]'); if (b) b.textContent = 'Show · Prikaži'; }
+  function fillObs(j) {
+    $('obs-err').textContent = j.pathOk ? '' : (j.path ? 'The relay path "' + j.path + '" cannot take an OBS key (it must look like ev-name).' : 'This stream has no relay path yet: "New random key" sets it to ev-' + (cur ? cur.slug : '') + '.');
+    setCode('o-rtmp', j.rtmpServer); setCode('o-rtmps', j.rtmpsServer); setCode('o-whip', j.whipUrl);
+    setCode('o-key', j.streamKey, true); setCode('o-srt', j.srtUrl, true); setCode('o-bearer', j.whipBearer, true);
+    $('o-new').textContent = j.hasKey ? 'New random key · Novi nasumični ključ' : 'Make the key · Napravi ključ';
+    $('o-when').textContent = j.hasKey ? 'Key made · Ključ napravljen: ' + (j.created || '').slice(0, 16).replace('T', ' ') + ' UTC · relay path · put: ' + j.path : 'No key yet. · Ključa još nema.';
+  }
+  function loadObs(e) {
+    $('obs').hidden = !e; obsVals = {}; if (!e) return;
+    api('/api/admin/obs?slug=' + encodeURIComponent(e.slug)).then(function (j) { if (j._status !== 200) { $('obs-err').textContent = j.error || 'Could not load the OBS settings.'; return; } if (cur && cur.slug === e.slug) fillObs(j); });
+  }
+  document.querySelectorAll('[data-show]').forEach(function (b) { b.onclick = function () {
+    var id = b.dataset.show, c = $(id); if (!obsVals[id]) return;
+    if (c.dataset.shown) { c.textContent = MASK; c.dataset.shown = ''; b.textContent = 'Show · Prikaži'; } else { c.textContent = obsVals[id]; c.dataset.shown = '1'; b.textContent = 'Hide · Sakrij'; }
+  }; });
+  document.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () {
+    var v = obsVals[b.dataset.copy]; if (!v) return;
+    navigator.clipboard.writeText(v).then(function () { b.textContent = 'Copied · Kopirano'; setTimeout(function () { b.textContent = 'Copy · Kopiraj'; }, 1600); }, function () { $('obs-err').textContent = 'Copy failed: press Show and copy by hand.'; });
+  }; });
+  $('o-new').onclick = function () {
+    if (!cur) return;
+    if (obsVals['o-key'] && !confirm('Make a new random key? The old key stops working on the relay within about a minute (a stream already running is not cut).\nNapraviti novi nasumični ključ? Stari ključ prestaje raditi za otprilike minutu.')) return;
+    post('/api/admin/obs', { action: 'new', slug: cur.slug }).then(function (j) {
+      if (!j.ok) { $('obs-err').textContent = j.error || 'No new key.'; return; }
+      if (cur && j.path) { cur.source = j.path; $('f-source').value = j.path; }
+      fillObs(j); $('eok').textContent = 'New stream key made. · Novi ključ prijenosa napravljen.';
+    });
+  };
   var slugTimer = null;
   function slugMsg() {
     var s = $('f-slug').value, m = $('slugmsg'); clearTimeout(slugTimer);

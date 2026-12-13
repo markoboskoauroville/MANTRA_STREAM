@@ -85,3 +85,37 @@ export async function eventIndex(env) { return (await env.KV.get("events:index",
 export const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // the relay (MediaMTX on chromium-vm): its HLS reading door for a path; RELAY_HOST is a Pages secret, never in this public code
 export const relayHls = (env, path) => { const h = String(env.RELAY_HOST || "").replace(/\/+$/, ""); return h && path ? h + ":8888/" + encodeURIComponent(path) + "/index.m3u8" : ""; };
+// OBS / streaming software (Marko, 13.12.2026: "a streaming key so I can stream from OBS ... a random button to randomly generate a
+// new key"). Each event has its own key: 24 random bytes, URL-safe (no ":" "?" "&" "=", so it fits an SRT streamid, a WHIP bearer
+// "obs:<key>" and an RTMP "?user=obs&pass=<key>"). The admin must be able to copy it at any time, so it is stored ENCRYPTED in the event
+// (AES-GCM, key from the Pages secret OBS_KEY_SECRET), plus the MediaMTX hash of it (sha256, standard base64) that the relay gets.
+// The relay (chromium-vm) pulls only the hashes, every 15 s, from /api/relay/keys (Bearer RELAY_SYNC_SECRET) into its internal users.
+export const OBS_PATH = /^ev-[a-z0-9-]{1,80}$/;
+const b64std = (u8) => btoa(String.fromCharCode(...u8));
+async function obsAes(env) {
+  if (!env.OBS_KEY_SECRET) throw new Error("OBS_KEY_SECRET is not set");
+  const raw = await crypto.subtle.digest("SHA-256", enc.encode("obs-key-v1:" + env.OBS_KEY_SECRET));
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+export const newObsKey = () => b64u(crypto.getRandomValues(new Uint8Array(24)));
+export async function sealObsKey(env, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await obsAes(env), enc.encode(key)));
+  return "v1." + b64u(iv) + "." + b64u(ct);
+}
+export async function openObsKey(env, sealed) {
+  const [v, iv, ct] = String(sealed || "").split("."); if (v !== "v1" || !iv || !ct) return null;
+  try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(iv) }, await obsAes(env), unb64u(ct))); } catch (e) { return null; }
+}
+export async function mtxHash(key) { return "sha256:" + b64std(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(key)))); }
+// what admins and the API see of an event: never the sealed key or its hash, only whether there is one
+export const adminEvent = (e) => { if (!e) return e; const { obs, ...rest } = e; return { ...rest, obsKey: !!(obs && obs.sealed) }; };
+// one small KV record the relay reads (one KV read per poll, however many events there are); rebuilt after any change that matters
+// fresh: {slug: event|null} just written in this request (so a KV read-after-write delay cannot leave the old state in the record)
+export async function rebuildRelayKeys(env, fresh = {}) {
+  const idx = new Set([...(await eventIndex(env)), ...Object.keys(fresh)]);
+  const list = (await Promise.all([...idx].map((x) => (x in fresh ? fresh[x] : getEvent(env, x))))).filter(Boolean);
+  const keys = list.filter((e) => e.obs && e.obs.hash && OBS_PATH.test(e.source || "")).map((e) => ({ path: e.source, hash: e.obs.hash }));
+  await env.KV.put("relay:keys", JSON.stringify({ keys, updated: new Date().toISOString() }));
+  return keys.length;
+}

@@ -1,6 +1,6 @@
 // LEVEL 1 (the admin form) and LEVEL 2 (the API, Bearer key) both use this: GET the list (or ?slug= one), POST {action}:
 // create | update | delete | duplicate. Every field can be changed after creation, the slug too (the old address then 301s).
-import { json, needAdmin, slugify, RESERVED, STATUSES, VIS, zonedToUtc, getEvent, eventIndex } from "../../_lib.js";
+import { json, needAdmin, slugify, RESERVED, STATUSES, VIS, zonedToUtc, getEvent, eventIndex, adminEvent, rebuildRelayKeys } from "../../_lib.js";
 const FIELDS = ["title", "text", "place", "start", "end", "tz", "status", "source", "visibility", "lang", "replayUrl", "replayEmbed", "driveFolder", "titleEn", "textEn", "placeEn"];
 function clean(b, old = {}) {
   const e = { ...old };
@@ -23,10 +23,10 @@ export async function onRequest({ request, env }) {
   const { s, err } = await needAdmin(request, env, { write }); if (err) return err;
   if (!write) {
     const one = new URL(request.url).searchParams.get("slug");
-    if (one) { const e = await getEvent(env, one); return e ? json({ event: e }) : json({ error: "not found" }, 404); }
+    if (one) { const e = await getEvent(env, one); return e ? json({ event: adminEvent(e) }) : json({ error: "not found" }, 404); }
     const list = (await Promise.all((await eventIndex(env)).map((x) => getEvent(env, x)))).filter(Boolean);
     list.sort((a, b) => (b.startUtc || 0) - (a.startUtc || 0));
-    return json({ events: list });
+    return json({ events: list.map(adminEvent) });
   }
   if (request.method !== "POST") return json({ error: "method" }, 405);
   let b; try { b = await request.json(); } catch (e) { return json({ error: "bad request" }, 400); }
@@ -34,7 +34,8 @@ export async function onRequest({ request, env }) {
   if (b.action === "create" || b.action === "duplicate") {
     const src = b.action === "duplicate" ? await getEvent(env, String(b.slug || "")) : {};
     if (!src) return json({ error: "not found" }, 404);
-    const e = clean(b.action === "duplicate" ? { ...src, ...b, status: "soon" } : b, b.action === "duplicate" ? { ...src, poster: undefined } : {});
+    const e = clean(b.action === "duplicate" ? { ...src, ...b, status: "soon" } : b, b.action === "duplicate" ? { ...src, poster: undefined, obs: undefined } : {});
+    delete e.obs;
     if (!e.title) return json({ error: "The stream needs a name." }, 400);
     const slug = slugify(b.newSlug || (b.action === "create" ? b.slug : "") || e.title + (b.action === "duplicate" ? "-copy" : ""));
     if (!okSlug(slug)) return json({ error: "That address cannot be used." }, 400);
@@ -42,12 +43,13 @@ export async function onRequest({ request, env }) {
     e.slug = slug; e.created = now; e.updated = now; e.by = who;
     if (b.action === "duplicate" && src.poster) { const p = await env.KV.getWithMetadata("poster:" + src.slug, "arrayBuffer"); if (p.value) { await env.KV.put("poster:" + slug, p.value, { metadata: p.metadata }); e.poster = 1; } }
     await env.KV.put("event:" + slug, JSON.stringify(e)); await saveIndex(env, (i) => [...i, slug]);
-    return json({ ok: true, event: e });
+    return json({ ok: true, event: adminEvent(e) });
   }
   const slug = String(b.slug || ""), old = await getEvent(env, slug);
   if (!old) return json({ error: "not found" }, 404);
   if (b.action === "delete") {
     await Promise.all([env.KV.delete("event:" + slug), env.KV.delete("poster:" + slug)]); await saveIndex(env, (i) => i.filter((x) => x !== slug));
+    if (old.obs) await rebuildRelayKeys(env, { [slug]: null });
     return json({ ok: true });
   }
   if (b.action !== "update") return json({ error: "unknown action" }, 400);
@@ -61,8 +63,10 @@ export async function onRequest({ request, env }) {
     if (p.value) await env.KV.put("poster:" + ns, p.value, { metadata: p.metadata });
     await env.KV.put("event:" + ns, JSON.stringify(e)); await env.KV.put("moved:" + slug, ns);
     await Promise.all([env.KV.delete("event:" + slug), env.KV.delete("poster:" + slug)]); await saveIndex(env, (i) => i.map((x) => (x === slug ? ns : x)));
-    return json({ ok: true, event: e });
+    if (e.obs) await rebuildRelayKeys(env, { [slug]: null, [ns]: e });
+    return json({ ok: true, event: adminEvent(e) });
   }
   await env.KV.put("event:" + slug, JSON.stringify(e));
-  return json({ ok: true, event: e });
+  if (e.obs && e.source !== old.source) await rebuildRelayKeys(env, { [slug]: e });   // the key follows the event's relay path
+  return json({ ok: true, event: adminEvent(e) });
 }

@@ -25,4 +25,9 @@ details{margin:0 0 14px}summary{cursor:pointer;color:var(--amber);margin-bottom:
 .tbl{width:100%;border-collapse:collapse;margin-bottom:14px}.tbl td,.tbl th{border-bottom:1px solid var(--edge);padding:8px 6px;text-align:left;vertical-align:middle;font-size:14px}.tbl input,.tbl select{margin:0;padding:6px 8px;font-size:14px}.tbl button{padding:6px 12px;font-size:13px}
 .chk{display:flex;align-items:center;gap:8px}.chk input{width:auto;display:inline;margin:0}
 .knew{background:#0b0d12;border:1px solid var(--amber);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.knew code{word-break:break-all;flex:1}
+.cp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.cp .k{flex:0 0 100%;font-weight:600;font-size:14px;color:var(--dim)}.cp i,.hr{font-style:normal;color:var(--dim);font-weight:400}
+.cp code{flex:1 1 260px;min-width:0;background:#0b0d12;border:1px solid var(--edge);border-radius:10px;padding:9px 12px;font:400 14px ui-monospace,Menlo,monospace;word-break:break-all;user-select:all}
+.cp button{padding:7px 14px;font-size:13px}.small{font-size:13px}.rec td:first-child{color:var(--dim);width:42%}
+.ev .st,.ev button{flex:none;position:relative}
+@media (max-width:760px){.cp code{flex-basis:100%}.cp button{flex:1 1 auto}.ev{flex-wrap:wrap}.ev .t{flex:1 1 calc(100% - 80px)}}
 [hidden]{display:none!important}

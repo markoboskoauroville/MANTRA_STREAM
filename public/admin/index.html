@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin · Mantra Production Stream</title><meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=1"></head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=3"></head>
 <body>
 <header class="top"><a class="brand" href="/">MANTRA PRODUCTION <span>STREAM</span></a><span id="who"></span></header>
 <main>
@@ -61,6 +61,36 @@
         <button type="button" id="dup" class="ghost" hidden>Duplicate</button><button type="button" id="del" class="danger" hidden>Delete</button></div>
       <p class="err" id="eerr" role="alert"></p><p class="ok" id="eok" role="status"></p>
     </form>
+    <section id="obs" class="box" hidden aria-labelledby="obs-h">
+      <h2 id="obs-h">OBS / streaming software <span class="hr">· OBS / softver za prijenos</span></h2>
+      <p class="dim">OBS → Settings → Stream → Service: <b>Custom…</b> · <span class="hr">OBS → Postavke → Prijenos → Usluga: <b>Prilagođeno…</b></span></p>
+      <p class="err" id="obs-err" role="alert"></p>
+      <div class="cp"><span class="k">Server (RTMP) <i>· Poslužitelj</i></span><code id="o-rtmp"></code><button type="button" class="ghost" data-copy="o-rtmp">Copy · Kopiraj</button></div>
+      <div class="cp"><span class="k">Stream Key <i>· Ključ prijenosa</i></span><code id="o-key" class="sec"></code>
+        <button type="button" class="ghost" data-show="o-key">Show · Prikaži</button><button type="button" class="ghost" data-copy="o-key">Copy · Kopiraj</button>
+        <button type="button" id="o-new">New random key · Novi nasumični ključ</button></div>
+      <p class="dim small" id="o-when"></p>
+      <details><summary>Encrypted RTMPS, SRT, WHIP <span class="hr">· šifrirani RTMPS, SRT, WHIP</span></summary>
+        <div class="cp"><span class="k">Server (RTMPS, encrypted) <i>· Poslužitelj (šifrirano)</i></span><code id="o-rtmps"></code><button type="button" class="ghost" data-copy="o-rtmps">Copy · Kopiraj</button></div>
+        <p class="dim small">Same Stream Key as above. · <span class="hr">Isti ključ prijenosa kao gore.</span></p>
+        <div class="cp"><span class="k">SRT URL (one line, OBS Server, Stream Key empty) <i>· SRT adresa (jedan redak, ključ prazan)</i></span><code id="o-srt" class="sec"></code>
+          <button type="button" class="ghost" data-show="o-srt">Show · Prikaži</button><button type="button" class="ghost" data-copy="o-srt">Copy · Kopiraj</button></div>
+        <div class="cp"><span class="k">WHIP Server (OBS Service: WHIP) <i>· WHIP poslužitelj</i></span><code id="o-whip"></code><button type="button" class="ghost" data-copy="o-whip">Copy · Kopiraj</button></div>
+        <div class="cp"><span class="k">WHIP Bearer Token <i>· WHIP token</i></span><code id="o-bearer" class="sec"></code>
+          <button type="button" class="ghost" data-show="o-bearer">Show · Prikaži</button><button type="button" class="ghost" data-copy="o-bearer">Copy · Kopiraj</button></div>
+      </details>
+      <h3>Recommended OBS output <span class="hr">· Preporučene OBS postavke izlaza</span></h3>
+      <table class="tbl rec">
+        <tr><td>Output Mode <i>· Način izlaza</i></td><td>Advanced · Napredno</td></tr>
+        <tr><td>Video Encoder <i>· Koder videa</i></td><td>Apple VT H264 Hardware Encoder (Mac) or x264 · ili x264</td></tr>
+        <tr><td>Rate Control <i>· Kontrola protoka</i></td><td>CBR, 4500–6000 Kbps</td></tr>
+        <tr><td>Keyframe Interval <i>· Razmak ključnih sličica</i></td><td>2 s</td></tr>
+        <tr><td>Profile <i>· Profil</i></td><td>high · x264 preset veryfast · B-frames 2</td></tr>
+        <tr><td>Audio <i>· Zvuk</i></td><td>AAC 160 Kbps, 48 kHz, stereo</td></tr>
+        <tr><td>Video <i>· Slika</i></td><td>1920×1080, 30 fps</td></tr>
+      </table>
+      <p class="dim small">A new key works on the relay within about a minute and the old one stops then; a stream already running is not cut. The shared app key (user <code>stream</code>) keeps working. · <span class="hr">Novi ključ radi na releju za otprilike minutu, a stari tada prestaje; prijenos koji već traje se ne prekida.</span></p>
+    </section>
   </div>
   <div id="t-account" class="tab" hidden>
     <form id="pwf" class="box narrow"><h2>Change my password</h2>
@@ -87,4 +117,4 @@
   </div>
 </section>
 </main>
-<script src="/admin/admin.js?v=2"></script></body></html>
+<script src="/admin/admin.js?v=3"></script></body></html>
