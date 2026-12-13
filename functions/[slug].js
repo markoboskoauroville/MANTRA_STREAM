@@ -10,7 +10,8 @@ export async function onRequestGet(ctx) {
   if (!e) { const to = await env.KV.get("moved:" + slug); return to ? Response.redirect(new URL("/" + to, request.url), 301) : notFound(origin, lang); }
   let preview = false;
   if (e.visibility === "hidden") { const s = await readSession(request, env); if (!s || s.role !== "admin") return notFound(origin, lang); preview = true; }
-  // a stream on the event's relay path takes the stage at any time, whatever the start time or the status (13.12.2026)
-  const shown = e.source && e.status !== "live" && await onAir(env, e.source) ? { ...e, status: "live" } : e;
-  return new Response(eventHtml(shown, origin, preview, lang), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=10", ...SEC } });
+  // a stream on the event's relay path takes the stage at any time, whatever the start time or the status (13.12.2026); the page
+  // itself (public/event.js) then follows the relay every 5 s and swaps poster and player in place, so the HTML is never kept stale
+  const shown = { ...e, onAir: !!(e.source && await onAir(env, e.source)) };
+  return new Response(eventHtml(shown, origin, preview, lang), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", ...SEC } });
 }

@@ -26,6 +26,9 @@
   var ov = document.createElement('div'); ov.id = 'ov';
   ov.innerHTML = '<button id="big" type="button" aria-label="Tap for sound">' + svg('snd') + '<span>TAP FOR<br>SOUND</span></button>';
   stage.appendChild(ov);
+  // the big button in the page's language (stream.mantraproduction.org, 13.12.2026; player.js knows the language)
+  function bigLang(l) { var b = ov.querySelector('#big'); b.setAttribute('aria-label', l === 'hr' ? 'Dodirni za zvuk' : 'Tap for sound'); b.querySelector('span').innerHTML = l === 'hr' ? 'DODIRNI<br>ZA ZVUK' : 'TAP FOR<br>SOUND'; }
+  bigLang(window.sbLangNow ? window.sbLangNow() : 'en'); window.addEventListener('sb-lang', function (e) { bigLang(e.detail); });
   var hit = document.createElement('div'); hit.id = 'hit'; stage.insertBefore(hit, ov);
 
   // 2. the round buttons

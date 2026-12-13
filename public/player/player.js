@@ -19,7 +19,16 @@
   var chosen = null, hls = null, mode = '', cfg = null, retry = null, gotFrames = false, hlsWatch = null, fails = 0, stalls = [];
   function announce() { try { window.dispatchEvent(new Event('sb-levels')); } catch (e) {} }
   function setMode(m) { mode = m; try { window.dispatchEvent(new CustomEvent('sb-mode', { detail: m })); } catch (e) {} }
-  function say(t) { msg.textContent = t || ''; msg.hidden = !t; }
+  // the page's language (stream.mantraproduction.org, 13.12.2026): ?lang= from the event page, then the choice remembered (ms_lang); the
+  // event page tells a switch through window.sbLang(l). The messages are written in English here and translated on the way out.
+  var HR = { 'Connecting to the stream…': 'Povezivanje s prijenosom…', 'Reconnecting…': 'Ponovno povezivanje…', 'Waiting for the stream…': 'Čekamo prijenos…',
+    'The stream has ended. Thank you for watching.': 'Prijenos je završio. Hvala što ste gledali.', 'Tap for sound': 'Dodirni za zvuk' };
+  var lang = (q.match(/[?&]lang=(hr|en)/) || [])[1] || load('ms_lang') || 'hr', said = '';
+  function tr(t) { return lang === 'hr' && HR[t] ? HR[t] : t; }
+  function say(t) { said = t || ''; msg.textContent = tr(said); msg.hidden = !t; }
+  window.sbLang = function (l) { lang = l === 'en' ? 'en' : 'hr'; if (said) msg.textContent = tr(said); sndB.textContent = tr('Tap for sound'); try { window.dispatchEvent(new CustomEvent('sb-lang', { detail: lang })); } catch (e) {} };
+  window.sbLangNow = function () { return lang; };
+  if (!msg.hidden) say(msg.textContent); sndB.textContent = tr('Tap for sound');
   function play() {
     v.muted = muted;
     var p = v.play();

@@ -3,8 +3,8 @@
 // event is live or has a replay; before that it is the poster with "Coming soon" and the start time.
 import { esc } from "./_lib.js";
 const L = {
-  hr: { soon: "Uskoro", soonLong: "Prijenos uživo uskoro", starts: "Početak prijenosa", live: "Uživo", ended: "Prijenos je završio. Hvala što ste gledali.", replay: "Snimka", in: "za", d: "d", watch: "Gledaj", share: "Podijeli", copied: "Poveznica kopirana", place: "Mjesto", locale: "hr-HR", livein: "Uživo za", days: "dana", hours: "sati", mins: "minuta", cal: "Dodaj u kalendar", now: "Počinje sada", stream: "Prijenos uživo", streamShort: "Prijenos", replayOf: "Snimka prijenosa", fDate: "Datum", fTime: "Vrijeme", home: "Prijenosi uživo", none: "Trenutačno nema najavljenih prijenosa.", missing: "Ovaj prijenos ne postoji.", homeDesc: "Prijenosi uživo, Mantra Production." },
-  en: { soon: "Coming soon", soonLong: "Live stream coming soon", starts: "Stream starts", live: "Live", ended: "The stream has ended. Thank you for watching.", replay: "Replay", in: "in", d: "d", watch: "Watch", share: "Share", copied: "Link copied", place: "Place", locale: "en-GB", livein: "Live in", days: "days", hours: "hours", mins: "minutes", cal: "Add to calendar", now: "Starting now", stream: "Live stream", streamShort: "Stream", replayOf: "Replay of the stream", fDate: "Date", fTime: "Time", home: "Live streams", none: "No streams announced right now.", missing: "This stream does not exist.", homeDesc: "Live streams by Mantra Production." },
+  hr: { soon: "Uskoro", soonLong: "Prijenos uživo uskoro", starts: "Početak prijenosa", live: "Uživo", ended: "Prijenos je završio. Hvala što ste gledali.", replay: "Snimka", in: "za", d: "d", watch: "Gledaj", share: "Podijeli", copied: "Poveznica kopirana", place: "Mjesto", locale: "hr-HR", livein: "Uživo za", days: "dana", hours: "sati", mins: "minuta", cal: "Dodaj u kalendar", now: "Počinje sada", stream: "Prijenos uživo", streamShort: "Prijenos", replayOf: "Snimka prijenosa", fDate: "Datum", fTime: "Vrijeme", home: "Prijenosi uživo", none: "Trenutačno nema najavljenih prijenosa.", missing: "Ovaj prijenos ne postoji.", homeDesc: "Prijenosi uživo, Mantra Production.", back: "Prijenos je prekinut. Kad se nastavi, slika će se ovdje pojaviti sama.", waitLive: "Prijenos počinje za koji trenutak. Slika će se ovdje pojaviti sama.", auto: "Kad prijenos počne, pokrenut će se ovdje sam. Stranicu ne treba osvježavati." },
+  en: { soon: "Coming soon", soonLong: "Live stream coming soon", starts: "Stream starts", live: "Live", ended: "The stream has ended. Thank you for watching.", replay: "Replay", in: "in", d: "d", watch: "Watch", share: "Share", copied: "Link copied", place: "Place", locale: "en-GB", livein: "Live in", days: "days", hours: "hours", mins: "minutes", cal: "Add to calendar", now: "Starting now", stream: "Live stream", streamShort: "Stream", replayOf: "Replay of the stream", fDate: "Date", fTime: "Time", home: "Live streams", none: "No streams announced right now.", missing: "This stream does not exist.", homeDesc: "Live streams by Mantra Production.", back: "The stream has stopped. When it continues, the picture will appear here by itself.", waitLive: "The stream starts in a moment. The picture will appear here by itself.", auto: "When the stream starts, it plays right here by itself. No need to refresh the page." },
 };
 const LANGS = ["hr", "en"];
 // TWO LANGUAGES ON EVERY PAGE (13.12.2026): the switch HR | EN sits at the top right. The server writes the page in one language
@@ -62,7 +62,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=7"><script src="/lang.js?v=1"></script>${extra}</head>`;
+<link rel="stylesheet" href="/site.css?v=8"><script src="/lang.js?v=1"></script>${extra}</head>`;
 // the switch: two buttons, the current one pressed; one tap changes every label on the page (lang.js)
 const SWITCH = (lang) => `<div class="lang" role="group" aria-label="Jezik / Language">${LANGS.map((l) => `<button type="button" data-set="${l}" lang="${l}" aria-pressed="${l === lang}" aria-label="${l === "hr" ? "Hrvatski" : "English"}">${l.toUpperCase()}</button>`).join("<i aria-hidden=\"true\"></i>")}</div>`;
 const TOP = (lang, pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a><div class="tr">${pill}${SWITCH(lang)}</div></header>`;
@@ -71,24 +71,30 @@ export function eventHtml(e, origin, preview = false, q = "") {
   const lang = pickLang(e, q), t = labels(e, lang), url = origin + "/" + e.slug, img = e.poster ? origin + "/poster/" + e.slug + ".jpg?v=" + e.poster : "";
   const W = { hr: whenParts(e, "hr"), en: whenParts(e, "en") }, C = { hr: inLang(e, "hr"), en: inLang(e, "en") }, w = W[lang], c = C[lang];
   const desc = (when(e, lang) ? when(e, lang) + (c.place ? " · " + c.place : "") + ". " : "") + plain(c.text, 220);
-  const playing = e.status === "live" || (e.status === "soon" && e.source && e.startUtc && Date.now() >= e.startUtc) || (e.status === "replay" && (e.replayUrl || e.replayEmbed));
-  const state = JSON.stringify({ slug: e.slug, status: e.status, start: e.startUtc || null, end: e.endUtc || null, title: c.title, place: c.place, hasSource: !!e.source, l: t,
+  // LIKE YOUTUBE (Marko, 13.12.2026): the player is on the stage only while the stream really is on air (e.onAir, from the relay, set by
+  // [slug].js) or a replay is set; otherwise the poster. Both are always in the page (one hidden), and public/event.js swaps them in place
+  // when the stream starts or stops: no reload, nothing for the viewer to refresh.
+  const onAir = !!e.onAir, rep = !onAir && e.status === "replay" && !!(e.replayUrl || e.replayEmbed), playing = onAir || rep;
+  const msgKey = e.status === "ended" ? "ended" : e.status === "live" ? "waitLive" : "";
+  const state = JSON.stringify({ slug: e.slug, status: e.status, onAir, view: onAir ? "live" : rep ? "replay" : "wait", start: e.startUtc || null, end: e.endUtc || null, title: c.title, place: c.place, hasSource: !!e.source, l: t,
     ls: L, titles: { hr: C.hr.title, en: C.en.title }, places: { hr: C.hr.place, en: C.en.place } }).replace(/</g, "\\u003c");
-  const badge = e.status === "live" ? `<span class="pill live"${lab("live", lang)}</span>` : e.status === "replay" ? `<span class="pill"${lab("replay", lang)}</span>` : e.status === "ended" ? "" : `<span class="pill soon"${lab("soon", lang)}</span>`;
+  const badge = onAir ? `<span class="pill live" id="pill"${lab("live", lang)}</span>` : rep ? `<span class="pill" id="pill"${lab("replay", lang)}</span>` : e.status === "ended" ? `<span class="pill" id="pill" hidden></span>` : `<span class="pill soon" id="pill"${lab("soon", lang)}</span>`;
   const poster = img ? `<figure class="poster"><img src="${esc(img)}" alt="${esc(c.title)}" width="1080" height="1350"></figure>` : "";
-  const share = `<button class="btn" id="share" type="button"${lab("share", lang)}</button>`;
+  const share = `<button class="btn" data-share type="button"${lab("share", lang)}</button>`;
   const head = (k) => `<p class="eyebrow caps"${lab(k, lang)}</p><h1${two(C.hr.title, C.en.title, lang)}</h1>
       ${w.day ? `<p class="date"${two(W.hr.day, W.en.day, lang)}</p>` : ""}${w.hours || c.place ? `<p class="where">${esc(w.hours)}${w.hours && c.place ? "<i>·</i>" : ""}<span${two(C.hr.place, C.en.place, lang)}</span></p>` : ""}`;
-  // the first screen: while it plays, the player module (its frame keeps 16:9; the module docks its own chat); before and after, the poster
-  const first = playing
-    ? `<section class="stage" id="stage">${e.status === "replay" && e.replayEmbed && !e.replayUrl
-        ? `<iframe class="fr" src="${esc(e.replayEmbed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>`
-        : `<iframe class="fr" src="/player/?e=${encodeURIComponent(e.slug)}&ui&noexit" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>`}</section>
-  <section class="now"><div>${head(e.status === "replay" ? "replayOf" : "stream")}</div><div class="acts">${share}</div></section>`
-    : `<section class="hero${poster ? "" : " noposter"}">${poster}
+  // the first screen: while it plays, the player module (its frame keeps 16:9); before and after, the poster with the countdown or a note
+  const player = rep && e.replayEmbed && !e.replayUrl
+    ? `<iframe class="fr" src="${esc(e.replayEmbed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>`
+    : playing ? `<iframe class="fr" src="/player/?e=${encodeURIComponent(e.slug)}&ui&noexit" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>` : "";
+  const msg = `<p class="done" id="msg"${msgKey ? lab(msgKey, lang) : " hidden>"}</p>`;
+  const auto = e.source && e.status !== "ended" && e.status !== "replay" ? `<p class="auto" id="auto"${lab("auto", lang)}</p>` : "";
+  const first = `<section class="stage" id="stage"${playing ? "" : " hidden"}>${player}</section>
+  <section class="now" id="now"${playing ? "" : " hidden"}><div>${head(rep ? "replayOf" : "stream")}</div><div class="acts">${share}</div></section>
+  <section class="hero${poster ? "" : " noposter"}" id="hero"${playing ? " hidden" : ""}>${poster}
     <div class="txt">${head(e.status === "ended" || e.status === "replay" ? "streamShort" : "stream")}
-      ${e.status === "ended" ? `<p class="done"${lab("ended", lang)}</p>` : e.status === "soon" && w.day ? `<div class="cd" id="cd" hidden><div class="cdl caps"${lab("livein", lang)}</div><div class="cdn"><span><b id="cdd">0</b><i${lab("days", lang)}</i></span><span><b id="cdh">00</b><i${lab("hours", lang)}</i></span><span><b id="cdm">00</b><i${lab("mins", lang)}</i></span></div></div>` : ""}
-      <div class="acts">${e.status === "soon" && w.day ? `<a class="btn p" id="cal" target="_blank" rel="noopener"${lab("cal", lang)}</a>` : ""}${share}</div>
+      ${msg}${e.status === "soon" && w.day ? `<div class="cd" id="cd" hidden><div class="cdl caps"${lab("livein", lang)}</div><div class="cdn"><span><b id="cdd">0</b><i${lab("days", lang)}</i></span><span><b id="cdh">00</b><i${lab("hours", lang)}</i></span><span><b id="cdm">00</b><i${lab("mins", lang)}</i></span></div></div>` : ""}
+      ${auto}<div class="acts">${e.status === "soon" && w.day ? `<a class="btn p" id="cal" target="_blank" rel="noopener"${lab("cal", lang)}</a>` : ""}${share}</div>
       <span class="url">${esc(url.replace(/^https:\/\//, ""))}</span></div></section>`;
   const facts = [["fDate", W.hr.day, W.en.day], ["fTime", w.hours, w.hours], ["place", C.hr.place, C.en.place]].filter((x) => x[1]).map((x) => `<dt${lab(x[0], lang)}</dt><dd${two(x[1], x[2], lang)}</dd>`).join("");
   // the text: one block when there is no English text, two (one hidden) when there is
@@ -99,21 +105,23 @@ export function eventHtml(e, origin, preview = false, q = "") {
 <main class="ev">
   ${first}
   <section class="about">
-    <aside class="facts">${playing ? poster : ""}${facts ? `<dl>${facts}</dl>` : ""}</aside>
+    <aside class="facts">${poster}${facts ? `<dl>${facts}</dl>` : ""}</aside>
     ${body}
   </section>
 </main>
 ${FOOT}
-<script id="ev" type="application/json">${state}</script><script src="/event.js?v=4"></script></body></html>`;
+<script id="ev" type="application/json">${state}</script><script src="/event.js?v=5"></script></body></html>`;
 }
 export function homeHtml(list, origin, q = "") {
   const lang = pickLang(null, q);
-  const items = list.map((e) => `<a class="card" href="/${esc(e.slug)}">${e.poster ? `<img src="/poster/${esc(e.slug)}.jpg?v=${e.poster}" alt="" loading="lazy" width="1080" height="1350">` : "<div class=\"noimg\"></div>"}
-    ${e.status === "live" ? `<span class="pill live"${lab("live", lang)}</span>` : e.status === "replay" ? `<span class="pill"${lab("replay", lang)}</span>` : e.status === "soon" ? `<span class="pill soon"${lab("soon", lang)}</span>` : ""}
+  // a card's pill says LIVE only while its stream is on air (e.onAir from index.js); /home.js keeps the pills and the order current every 5 s
+  const pill = (e) => e.onAir ? `<span class="pill live"${lab("live", lang)}</span>` : e.status === "replay" ? `<span class="pill"${lab("replay", lang)}</span>` : e.status === "ended" ? `<span class="pill" hidden></span>` : `<span class="pill soon"${lab("soon", lang)}</span>`;
+  const items = list.map((e) => `<a class="card" href="/${esc(e.slug)}" data-slug="${esc(e.slug)}" data-status="${esc(e.status)}">${e.poster ? `<img src="/poster/${esc(e.slug)}.jpg?v=${e.poster}" alt="" loading="lazy" width="1080" height="1350">` : "<div class=\"noimg\"></div>"}
+    ${pill(e)}
     <span class="ct"${two(e.title, e.titleEn || e.title, lang)}</span><span class="cw"${two(when(e, "hr"), when(e, "en"), lang)}</span></a>`).join("\n");
   return HEAD("Mantra Production · Stream", L[lang].homeDesc, origin + "/", "", "", lang) + `
 <body>${TOP(lang)}<main class="home"><h1 class="small"${lab("home", lang)}</h1>${items ? `<div class="grid">${items}</div>` : `<p class="empty"${lab("none", lang)}</p>`}</main>
-${FOOT}</body></html>`;
+${FOOT}${items ? '<script src="/home.js?v=1"></script>' : ""}</body></html>`;
 }
 export const notFound = (origin, q = "") => { const lang = pickLang(null, q); return new Response(HEAD("404 · Mantra Production Stream", "", origin + "/", "", '<meta name="robots" content="noindex">', lang) +
   `<body>${TOP(lang)}<main class="home"><h1 class="small">404</h1><p class="empty"${lab("missing", lang)}</p></main>${FOOT}</body></html>`,

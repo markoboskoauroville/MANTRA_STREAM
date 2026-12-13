@@ -1,37 +1,91 @@
 // The event page: the countdown "Live in" days · hours · minutes to the start (Europe/Zagreb is already in the start, an absolute time),
-// Add to Calendar (Google Calendar, as MPA's countdown.js does), Share, and the switch to the player when the event goes live
-// (polls /api/event/<slug> every 10 s, and a stream arriving on the relay path switches it at any time; at zero the page reloads and the server puts the player on the stage).
+// Add to Calendar (Google Calendar, as MPA's countdown.js does), Share, and THE STREAM STARTS BY ITSELF, LIKE YOUTUBE (Marko, 13.12.2026:
+// "if I start to stream ... the user needs to refresh the page to see the stream. That's stupid."):
+// every 5 s, and at once when the tab or the phone comes back (visibilitychange, focus, pageshow, online), /api/event/<slug> says whether
+// the relay path is on air (segments ready, functions/_onair.js). On air → the poster stage is swapped IN PLACE for the one player module
+// (/player/ in an iframe: muted autoplay, its big TAP FOR SOUND), the pill turns LIVE. No reload. Off air twice in a row (a short drop of
+// the encoder is not an end) → the player is taken away and the poster says "the stream has stopped, it will appear here by itself";
+// it comes back by itself when the stream does. A status changed by the admin is followed the same way; only a new replay reloads.
 (function () {
   var ev = JSON.parse(document.getElementById('ev').textContent), L = ev.l, pad = function (n) { return String(n).padStart(2, '0'); };
   function useLang(l) { if (ev.ls && ev.ls[l]) { L = ev.ls[l]; ev.title = (ev.titles || {})[l] || ev.title; ev.place = (ev.places || {})[l] || ev.place; } }   // the language switch (lang.js)
-  useLang(document.documentElement.lang); window.addEventListener('ms-lang', function (e) { useLang(e.detail); });
-  var cd = document.getElementById('cd');
+  useLang(document.documentElement.lang); window.addEventListener('ms-lang', function (e) { useLang(e.detail); tellPlayer(); });
+  var $ = function (id) { return document.getElementById(id); };
+  var cd = $('cd');
   function gcal(t) { return new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
   if (cd && ev.start) {
-    var cal = document.getElementById('cal');
+    var cal = $('cal');
     var setCal = function () { if (cal) cal.href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: ev.title, dates: gcal(ev.start) + '/' + gcal(ev.end || ev.start + 3 * 3600e3), details: location.origin + location.pathname, location: ev.place || location.origin + location.pathname }).toString(); };
     setCal();
     var draw = function () {
       var ms = ev.start - Date.now();
-      if (ms <= 0) { cd.querySelector('.cdl').textContent = L.now; cd.querySelector('.cdn').hidden = true; if (ev.hasSource && ev.status === 'soon' && !draw.done) { draw.done = 1; setTimeout(function () { location.reload(); }, 1500); } return; }
+      if (ms <= 0) { cd.querySelector('.cdl').textContent = L.now; cd.querySelector('.cdn').hidden = true; cd.hidden = false; return; }   // the player comes when the stream does
       var m = Math.floor(ms / 6e4), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
-      document.getElementById('cdd').textContent = d; document.getElementById('cdh').textContent = pad(h); document.getElementById('cdm').textContent = pad(m % 60);
+      $('cdd').textContent = d; $('cdh').textContent = pad(h); $('cdm').textContent = pad(m % 60);
       cd.hidden = false;
     };
     draw(); setInterval(draw, 1000);
     window.addEventListener('ms-lang', function () { setCal(); draw(); });   // after a language switch: calendar text, and "Starting now" again
   }
-  // status changed by the admin (soon → live, live → ended, replay) → reload once
-  setInterval(function () {
-    fetch('/api/event/' + encodeURIComponent(ev.slug), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      var now = j.onAir ? 'live' : j.status;   // a stream on the relay path is "live" whatever the set status (13.12.2026)
-      if (now && now !== ev.status) location.reload();
-    }).catch(function () {});
-  }, 10000);
-  var sh = document.getElementById('share');
-  if (sh) sh.onclick = function () {
-    var u = location.origin + location.pathname;
-    if (navigator.share) { navigator.share({ title: ev.title, url: u }).catch(function () {}); return; }
-    try { navigator.clipboard.writeText(u).then(function () { sh.textContent = L.copied; setTimeout(function () { sh.textContent = L.share; }, 2000); }); } catch (e) {}
-  };
+
+  // ---- the stage: poster (hero) or player, swapped in place ----
+  var stage = $('stage'), now = $('now'), hero = $('hero'), pill = $('pill'), msg = $('msg'), auto = $('auto');
+  var view = ev.view, offs = 0, status = ev.status, seenLive = ev.onAir;
+  function curLang() { return window.MSLang ? MSLang.get() : document.documentElement.lang; }
+  function label(el, k) {   // a label in both languages, as the server writes them (lang.js swaps them on a switch)
+    if (!el) return;
+    if (!k) { el.hidden = true; return; }
+    el.setAttribute('data-hr', ev.ls.hr[k]); el.setAttribute('data-en', ev.ls.en[k]); el.textContent = ev.ls[curLang()][k]; el.hidden = false;
+  }
+  function setPill(k) { if (!pill) return; pill.className = 'pill' + (k === 'live' ? ' live' : k === 'soon' ? ' soon' : ''); label(pill, k); }
+  function frame() { return stage ? stage.querySelector('iframe') : null; }
+  function tellPlayer() { var f = frame(); try { if (f && f.contentWindow && f.contentWindow.sbLang) f.contentWindow.sbLang(curLang()); } catch (e) {} }
+  function goLive() {
+    if (!stage) { location.reload(); return; }
+    var f = frame(); if (f) f.remove();
+    f = document.createElement('iframe'); f.className = 'fr'; f.title = ev.title; f.allowFullscreen = true;
+    f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+    f.src = '/player/?e=' + encodeURIComponent(ev.slug) + '&ui&noexit&lang=' + curLang();
+    stage.appendChild(f);
+    hero.hidden = true; stage.hidden = false; now.hidden = false; document.body.classList.add('playing');
+    setPill('live'); view = 'live'; seenLive = true; offs = 0;
+    var r = stage.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * 0.6) stage.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function goWait(k) {   // the poster again, with a note (k: 'back' after a stream stopped, 'ended', 'waitLive', or none)
+    var f = frame(); if (f) { try { f.src = 'about:blank'; } catch (e) {} f.remove(); }   // the player stops (its pagehide)
+    stage.hidden = true; now.hidden = true; hero.hidden = false; document.body.classList.remove('playing');
+    view = 'wait'; label(msg, k); if (auto) auto.hidden = k === 'ended' || status === 'replay';
+    setPill(status === 'ended' ? '' : status === 'replay' ? 'replay' : 'soon');
+  }
+  function apply(j) {
+    if (!j || j.error) return;
+    var newStatus = j.status !== status; status = j.status;
+    if (j.onAir) { offs = 0; if (view !== 'live') goLive(); return; }
+    if (status === 'replay' && j.replay && view !== 'replay') { if (view === 'live' && ++offs < 2) return; location.reload(); return; }   // a replay needs the server's frame
+    if (view === 'live') { if (++offs >= 2) goWait(status === 'ended' ? 'ended' : 'back'); return; }
+    if (view === 'replay' && status !== 'replay') { goWait(status === 'ended' ? 'ended' : ''); return; }
+    if (view === 'wait' && newStatus) goWait(status === 'ended' ? 'ended' : status === 'live' ? 'waitLive' : seenLive ? 'back' : '');
+  }
+  var busy = false, last = 0;
+  function poll(force) {
+    if (busy || (!force && Date.now() - last < 1000)) return; busy = true; last = Date.now();
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    fetch('/api/event/' + encodeURIComponent(ev.slug), { cache: 'no-store', credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); }).then(apply)
+      .catch(function () {}).then(function () { clearTimeout(t); busy = false; });
+  }
+  setInterval(function () { poll(); }, 5000);   // a hidden tab is slowed by the browser; it catches up the moment it is seen again:
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(true); });
+  window.addEventListener('focus', function () { poll(); }); window.addEventListener('online', function () { poll(true); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) poll(true); });   // back from the browser's page cache
+  window.msStage = { poll: poll, view: function () { return view; } };   // for tests
+
+  var shares = document.querySelectorAll('[data-share]');
+  Array.prototype.forEach.call(shares, function (sh) {
+    sh.onclick = function () {
+      var u = location.origin + location.pathname;
+      if (navigator.share) { navigator.share({ title: ev.title, url: u }).catch(function () {}); return; }
+      try { navigator.clipboard.writeText(u).then(function () { sh.textContent = L.copied; setTimeout(function () { sh.textContent = L.share; }, 2000); }); } catch (e) {}
+    };
+  });
 })();
