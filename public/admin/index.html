@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin · Mantra Production Stream</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=1"></head>
+<body>
+<header class="top"><a class="brand" href="/">MANTRA PRODUCTION <span>STREAM</span></a><span id="who"></span></header>
+<main>
+<section id="login" hidden>
+  <form id="lf" class="box narrow" autocomplete="on">
+    <h1>Sign in</h1>
+    <label>Username<input id="lu" name="username" autocomplete="username" required maxlength="64"></label>
+    <label>Password<input id="lp" name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+    <button type="submit">Sign in</button><p class="err" id="lerr" role="alert"></p>
+  </form>
+</section>
+<section id="app" hidden>
+  <nav class="tabs" role="tablist">
+    <button data-t="list" class="on">Streams</button><button data-t="edit" id="tnew">+ New stream</button>
+    <button data-t="account">My account</button><button data-t="users">Admins</button><button data-t="keys">API keys</button>
+    <button id="out" class="right">Sign out</button>
+  </nav>
+  <div id="t-list" class="tab"><div id="evs" class="evs"></div></div>
+  <div id="t-edit" class="tab" hidden>
+    <form id="ef" class="box">
+      <h2 id="eh">New stream</h2>
+      <label>Name of the stream<input id="f-title" required maxlength="160" placeholder="Božićni koncert 2026"></label>
+      <label>Address<span class="addr">stream.mantraproduction.org/<input id="f-slug" maxlength="80" pattern="[a-z0-9-]+" spellcheck="false"></span>
+        <small id="slugmsg"></small></label>
+      <div class="cols">
+        <label>Starts<input id="f-start" type="datetime-local"></label>
+        <label>Ends<input id="f-end" type="datetime-local"></label>
+        <label>Time zone<input id="f-tz" value="Europe/Zagreb" maxlength="60"></label>
+      </div>
+      <label>Place<input id="f-place" maxlength="200"></label>
+      <div class="cols">
+        <label>Status<select id="f-status"><option value="soon">Coming soon</option><option value="live">Live</option><option value="ended">Ended</option><option value="replay">Replay</option></select></label>
+        <label>Visibility<select id="f-visibility"><option value="public">Public (listed)</option><option value="unlisted">Unlisted (only with the link)</option><option value="hidden">Hidden (admins only)</option></select></label>
+        <label>Page language<select id="f-lang"><option value="hr">Hrvatski</option><option value="en">English</option></select></label>
+      </div>
+      <div class="poster">
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Poster: drop a picture or click to choose"><img id="pv" alt="" hidden><span id="droptxt">Drop the poster here, or click to choose (JPEG, PNG, WebP, up to 8 MB)</span></div>
+        <input id="pf" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button type="button" id="prm" class="ghost" hidden>Remove poster</button>
+      </div>
+      <label>Text <small>Empty line = new paragraph · **bold** · links and e-mails become clickable · @name links to Instagram</small>
+        <span class="tb"><button type="button" id="bb"><b>B</b></button><button type="button" id="bl">Link</button></span>
+        <textarea id="f-text" rows="16" maxlength="20000"></textarea></label>
+      <details><summary>Stream source, recording and replay</summary>
+        <label>Relay path (MediaMTX path the stream is sent to)<input id="f-source" maxlength="60" pattern="[A-Za-z0-9_-]*"></label>
+        <label>Google Drive folder of the recording<input id="f-driveFolder" maxlength="300" placeholder="Streams/bozicni-koncert-2026"></label>
+        <label>Replay address (HLS .m3u8 or MP4, https)<input id="f-replayUrl" maxlength="600"></label>
+        <label>Replay embed (https, e.g. a Google Drive preview link, used when there is no replay address)<input id="f-replayEmbed" maxlength="600"></label>
+      </details>
+      <div class="acts"><button type="submit" id="save">Save</button><a id="view" class="btn ghost" target="_blank" rel="noopener" hidden>Open the page</a>
+        <button type="button" id="dup" class="ghost" hidden>Duplicate</button><button type="button" id="del" class="danger" hidden>Delete</button></div>
+      <p class="err" id="eerr" role="alert"></p><p class="ok" id="eok" role="status"></p>
+    </form>
+  </div>
+  <div id="t-account" class="tab" hidden>
+    <form id="pwf" class="box narrow"><h2>Change my password</h2>
+      <input autocomplete="username" id="pwu" hidden>
+      <label>Current password<input id="pw0" type="password" autocomplete="current-password" required></label>
+      <label>New password (12 or more characters)<input id="pw1" type="password" autocomplete="new-password" minlength="12" required></label>
+      <label>New password again<input id="pw2" type="password" autocomplete="new-password" minlength="12" required></label>
+      <button type="submit">Change password</button><p class="err" id="pwerr" role="alert"></p><p class="ok" id="pwok" role="status"></p></form>
+  </div>
+  <div id="t-users" class="tab" hidden>
+    <div class="box"><h2>Admins</h2><table class="tbl" id="ut"></table>
+      <h3>Add an admin</h3>
+      <form id="uf" class="cols"><label>Username<input id="nu" required pattern="[a-z0-9._-]{2,40}"></label><label>Display name<input id="nd"></label>
+        <label>Password (typed by you, 12+)<input id="np" type="password" autocomplete="new-password" minlength="12" required></label>
+        <label class="chk"><input id="nm" type="checkbox" checked> Must change at next sign-in</label><button type="submit">Add</button></form>
+      <p class="err" id="uerr" role="alert"></p></div>
+  </div>
+  <div id="t-keys" class="tab" hidden>
+    <div class="box"><h2>API keys</h2><p class="dim">A key lets a script or a Claude session create and change streams through the API (docs: API.md in the private repo). It is shown only once; store it in ~/Downloads/API.</p>
+      <table class="tbl" id="kt"></table>
+      <form id="kf" class="cols"><label>Label<input id="kl" maxlength="60" placeholder="Claude on the Mac"></label><button type="submit">Create a key</button></form>
+      <div id="knew" class="knew" hidden><b>Your new key (shown once):</b><code id="kv"></code><button type="button" id="kc">Copy</button></div>
+      <p class="err" id="kerr" role="alert"></p></div>
+  </div>
+</section>
+</main>
+<script src="/admin/admin.js?v=1"></script></body></html>
