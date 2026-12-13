@@ -35,7 +35,7 @@
       <div class="cols">
         <label>Status<select id="f-status"><option value="soon">Coming soon</option><option value="live">Live</option><option value="ended">Ended</option><option value="replay">Replay</option></select></label>
         <label>Visibility<select id="f-visibility"><option value="public">Public (listed)</option><option value="unlisted">Unlisted (only with the link)</option><option value="hidden">Hidden (admins only)</option></select></label>
-        <label>Page language<select id="f-lang"><option value="hr">Hrvatski</option><option value="en">English</option></select></label>
+        <label>Language the page opens in<select id="f-lang"><option value="hr">Hrvatski</option><option value="en">English</option></select></label>
       </div>
       <div class="poster">
         <div id="drop" class="drop" tabindex="0" role="button" aria-label="Poster: drop a picture or click to choose"><img id="pv" alt="" hidden><span id="droptxt">Drop the poster here, or click to choose (JPEG, PNG, WebP, up to 8 MB)</span></div>
@@ -45,6 +45,12 @@
       <label>Text <small>Empty line = new paragraph · **bold** · links and e-mails become clickable · @name links to Instagram</small>
         <span class="tb"><button type="button" id="bb"><b>B</b></button><button type="button" id="bl">Link</button></span>
         <textarea id="f-text" rows="16" maxlength="20000"></textarea></label>
+      <details id="en-box"><summary>English version (optional): shown when a visitor presses EN at the top right; empty = the text above stays</summary>
+        <label>Name of the stream in English<input id="f-titleEn" maxlength="160" placeholder="Christmas Concert 2026"></label>
+        <label>Place in English<input id="f-placeEn" maxlength="200"></label>
+        <label>Text in English <small>Same marks as above</small>
+          <textarea id="f-textEn" rows="12" maxlength="20000"></textarea></label>
+      </details>
       <details><summary>Stream source, recording and replay</summary>
         <label>Relay path (MediaMTX path the stream is sent to)<input id="f-source" maxlength="60" pattern="[A-Za-z0-9_-]*"></label>
         <label>Google Drive folder of the recording<input id="f-driveFolder" maxlength="300" placeholder="Streams/bozicni-koncert-2026"></label>
@@ -81,4 +87,4 @@
   </div>
 </section>
 </main>
-<script src="/admin/admin.js?v=1"></script></body></html>
+<script src="/admin/admin.js?v=2"></script></body></html>

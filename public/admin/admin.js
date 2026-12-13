@@ -2,7 +2,7 @@
 // creation, the address too. Talks only to /api/* on this site; all user text goes in by textContent / value, never innerHTML.
 (function () {
   var $ = function (id) { return document.getElementById(id); }, csrf = '', me = null, cur = null, slugTouched = false, pendingPoster = null;
-  var FIELDS = ['title', 'start', 'end', 'tz', 'place', 'status', 'visibility', 'lang', 'text', 'source', 'driveFolder', 'replayUrl', 'replayEmbed'];
+  var FIELDS = ['title', 'start', 'end', 'tz', 'place', 'status', 'visibility', 'lang', 'text', 'source', 'driveFolder', 'replayUrl', 'replayEmbed', 'titleEn', 'placeEn', 'textEn'];
   var STATUS = { soon: 'Coming soon', live: 'Live', ended: 'Ended', replay: 'Replay' };
   function slugify(t) {
     var map = { 'č': 'c', 'ć': 'c', 'š': 's', 'ž': 'z', 'đ': 'dj', 'Č': 'c', 'Ć': 'c', 'Š': 's', 'Ž': 'z', 'Đ': 'dj' };
@@ -62,6 +62,7 @@
     $('eh').textContent = e ? 'Edit stream' : 'New stream';
     FIELDS.forEach(function (f) { var x = $('f-' + f); if (x) x.value = e ? (e[f] || '') : ({ tz: 'Europe/Zagreb', status: 'soon', visibility: 'public', lang: 'hr' }[f] || ''); });
     $('f-slug').value = e ? e.slug : ''; slugMsg();
+    $('en-box').open = !!(e && (e.titleEn || e.textEn || e.placeEn));
     $('view').hidden = !e; $('dup').hidden = !e; $('del').hidden = !e; if (e) $('view').href = '/' + e.slug;
     showPoster(e && e.poster ? '/poster/' + e.slug + '.jpg?v=' + e.poster : null); $('f-title').focus();
   }

@@ -36,6 +36,15 @@ h1{font-family:var(--sans);font-weight:200;letter-spacing:-.035em;margin:0;text-
 .pill.live::before{border:0;background:var(--live);box-shadow:0 0 0 0 rgba(229,72,77,.6);animation:pulse 2.4s ease-out infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
 
+/* the language switch, top right of every page: HR | EN, the current one in gold with a hairline under it */
+.tr{display:flex;align-items:center}
+.lang{display:flex;align-items:center}
+.lang button{position:relative;-webkit-appearance:none;appearance:none;background:none;border:0;margin:0;cursor:pointer;height:44px;min-width:40px;padding:0 8px 0 10px;font:600 11.5px/1 var(--sans);letter-spacing:.2em;color:var(--ink3);transition:color .2s}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{color:var(--gold2)}
+.lang button[aria-pressed="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:9px;height:1px;background:var(--gold)}
+.lang i{width:1px;height:12px;background:var(--line2)}
+
 /* the poster's own light behind the first screen */
 .glow{position:absolute;z-index:0;top:0;left:0;right:0;height:min(980px,120vh);overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 .glow img{position:absolute;inset:-12%;width:124%;height:124%;max-width:none;object-fit:cover;filter:blur(72px) saturate(1.1);opacity:.34}
@@ -103,6 +112,8 @@ h1{font-family:var(--sans);font-weight:200;letter-spacing:-.035em;margin:0;text-
 @media (min-width:761px){
   :root{--pad:clamp(32px,4.5vw,64px);--maxw:1240px}
   .top{max-width:var(--maxw);padding:0 var(--pad);height:72px}
+  .tr{gap:28px}
+  .lang{margin-right:-8px}
   .ev,.home{max-width:var(--maxw);padding:0 var(--pad)}
   .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(48px,6vw,96px);align-items:center;padding:clamp(16px,3vw,48px) 0 clamp(64px,8vw,112px)}
   .hero.noposter{grid-template-columns:minmax(0,760px);padding-top:clamp(32px,6vw,96px)}
@@ -152,7 +163,10 @@ h1{font-family:var(--sans);font-weight:200;letter-spacing:-.035em;margin:0;text-
   .top{padding:0 var(--pad);height:56px}
   .brand{gap:10px}
   .brand b,.brand span,.pill{font-size:10.5px;letter-spacing:.2em}
-  .brand span{padding-left:10px}
+  .brand b{display:none}                            /* phone header: the mark, STREAM, the state, the language */
+  .brand span{padding-left:0;border-left:0;color:var(--ink);font-weight:600}
+  .tr{gap:8px}
+  .lang{margin-right:-8px}
   .ev,.home{padding:0 var(--pad)}
   .hero{padding:0 0 48px}
   .hero .poster{margin-bottom:20px}
@@ -191,4 +205,3 @@ h1{font-family:var(--sans);font-weight:200;letter-spacing:-.035em;margin:0;text-
   .card .cw{margin-top:6px}
   .empty{font-size:19px}
 }
-@media (max-width:360px){.brand b{display:none}.brand span{border:0;padding:0}}

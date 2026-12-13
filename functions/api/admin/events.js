@@ -1,11 +1,12 @@
 // LEVEL 1 (the admin form) and LEVEL 2 (the API, Bearer key) both use this: GET the list (or ?slug= one), POST {action}:
 // create | update | delete | duplicate. Every field can be changed after creation, the slug too (the old address then 301s).
 import { json, needAdmin, slugify, RESERVED, STATUSES, VIS, zonedToUtc, getEvent, eventIndex } from "../../_lib.js";
-const FIELDS = ["title", "text", "place", "start", "end", "tz", "status", "source", "visibility", "lang", "replayUrl", "replayEmbed", "driveFolder"];
+const FIELDS = ["title", "text", "place", "start", "end", "tz", "status", "source", "visibility", "lang", "replayUrl", "replayEmbed", "driveFolder", "titleEn", "textEn", "placeEn"];
 function clean(b, old = {}) {
   const e = { ...old };
   for (const f of FIELDS) if (b[f] !== undefined && b[f] !== null) e[f] = String(b[f]);
   e.title = (e.title || "").trim().slice(0, 160); e.text = (e.text || "").slice(0, 20000); e.place = (e.place || "").trim().slice(0, 200);
+  e.titleEn = (e.titleEn || "").trim().slice(0, 160); e.textEn = (e.textEn || "").slice(0, 20000); e.placeEn = (e.placeEn || "").trim().slice(0, 200);   // optional English (shown when the visitor picks EN)
   e.tz = /^[A-Za-z_]+\/[A-Za-z_]+$/.test(e.tz || "") ? e.tz : "Europe/Zagreb";
   e.status = STATUSES.includes(e.status) ? e.status : "soon"; e.visibility = VIS.includes(e.visibility) ? e.visibility : "public";
   e.lang = e.lang === "en" ? "en" : "hr"; e.source = (e.source || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
