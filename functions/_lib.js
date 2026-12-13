@@ -70,7 +70,7 @@ export function slugify(t) {
   return String(t || "").replace(/[čćšžđČĆŠŽĐ]/g, (ch) => map[ch]).normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 }
-export const RESERVED = new Set(["admin", "api", "player", "poster", "favicon.ico", "favicon.svg", "favicon.png", "robots.txt", "sitemap.xml", "index.html", "apple-touch-icon.png", "site.css", "event.js"]);
+export const RESERVED = new Set(["admin", "fonts", "api", "player", "poster", "favicon.ico", "favicon.svg", "favicon.png", "robots.txt", "sitemap.xml", "index.html", "apple-touch-icon.png", "site.css", "event.js"]);
 export const STATUSES = ["soon", "live", "ended", "replay"], VIS = ["public", "unlisted", "hidden"];
 // "2026-12-20T18:00" in a time zone → epoch ms (two passes cover a DST edge)
 export function zonedToUtc(local, tz) {
