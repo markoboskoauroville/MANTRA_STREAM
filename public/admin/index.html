@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin · Mantra Production Stream</title><meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=3"></head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=4"></head>
 <body>
 <header class="top"><a class="brand" href="/">MANTRA PRODUCTION <span>STREAM</span></a><span id="who"></span></header>
 <main>
@@ -53,6 +53,7 @@
       </details>
       <details><summary>Stream source, recording and replay</summary>
         <label>Relay path (MediaMTX path the stream is sent to)<input id="f-source" maxlength="60" pattern="[A-Za-z0-9_-]*"></label>
+        <label class="sw"><input type="checkbox" id="f-record" data-rec> <b>Record to Google Drive</b> <i>· Snimaj na Google Drive</i> <small>(saved at once · sprema se odmah; the same switch as in the OBS section)</small></label>
         <label>Google Drive folder of the recording<input id="f-driveFolder" maxlength="300" placeholder="Streams/bozicni-koncert-2026"></label>
         <label>Replay address (HLS .m3u8 or MP4, https)<input id="f-replayUrl" maxlength="600"></label>
         <label>Replay embed (https, e.g. a Google Drive preview link, used when there is no replay address)<input id="f-replayEmbed" maxlength="600"></label>
@@ -65,6 +66,11 @@
       <h2 id="obs-h">OBS / streaming software <span class="hr">· OBS / softver za prijenos</span></h2>
       <p class="dim">OBS → Settings → Stream → Service: <b>Custom…</b> · <span class="hr">OBS → Postavke → Prijenos → Usluga: <b>Prilagođeno…</b></span></p>
       <p class="err" id="obs-err" role="alert"></p>
+      <div class="recsw">
+        <label class="sw"><input type="checkbox" id="o-record" data-rec> <b>Record to Google Drive</b> <i>· Snimaj na Google Drive</i></label>
+        <p class="dim small">On: after the stream the server joins every piece into ONE file, checks it from start to end and puts it on Google Drive (Mantra Stream Recordings). Every streaming helper app shows this same switch. · <span class="hr">Uključeno: nakon prijenosa poslužitelj spaja sve dijelove u JEDNU datoteku, provjerava je od početka do kraja i sprema na Google Drive. Svaka aplikacija za prijenos pokazuje ovaj isti prekidač.</span></p>
+        <ul class="recs" id="o-recs"></ul>
+      </div>
       <div class="cp"><span class="k">Server (RTMP) <i>· Poslužitelj</i></span><code id="o-rtmp"></code><button type="button" class="ghost" data-copy="o-rtmp">Copy · Kopiraj</button></div>
       <div class="cp"><span class="k">Stream Key <i>· Ključ prijenosa</i></span><code id="o-key" class="sec"></code>
         <button type="button" class="ghost" data-show="o-key">Show · Prikaži</button><button type="button" class="ghost" data-copy="o-key">Copy · Kopiraj</button>
@@ -117,4 +123,4 @@
   </div>
 </section>
 </main>
-<script src="/admin/admin.js?v=3"></script></body></html>
+<script src="/admin/admin.js?v=4"></script></body></html>

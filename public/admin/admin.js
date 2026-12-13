@@ -77,7 +77,31 @@
     $('o-new').textContent = j.hasKey ? 'New random key · Novi nasumični ključ' : 'Make the key · Napravi ključ';
     $('o-when').textContent = j.hasKey ? 'Key made · Ključ napravljen: ' + (j.created || '').slice(0, 16).replace('T', ' ') + ' UTC · relay path · put: ' + j.path : 'No key yet. · Ključa još nema.';
   }
+  // ---------- the recording switch (one per event, the same value every helper app reads: /api/admin/record) ----------
+  var REC_ST = { waiting: 'waiting for the stream to end · čeka kraj prijenosa', assembling: 'joining the pieces · spaja dijelove', uploading: 'uploading to Drive · šalje na Drive', done: 'Recorded · Snimljeno', failed: 'FAILED · NIJE USPJELO' };
+  function hms(s) { s = Math.round(s || 0); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); }
+  function fillRec(j) {
+    document.querySelectorAll('[data-rec]').forEach(function (c) { c.checked = !!j.record; c.disabled = false; });
+    var ul = $('o-recs'); ul.textContent = '';
+    (j.recordings || []).slice(0, 6).forEach(function (r) {
+      var li = el('li'), st = el('b', { text: (REC_ST[r.state] || r.state || '') + (r.state === 'done' ? ':' : '') + ' ', class: r.state === 'done' && r.ok ? 'okr' : r.state === 'failed' ? 'bad' : '' });
+      li.appendChild(st);
+      if (r.link) li.appendChild(el('a', { href: r.link, target: '_blank', rel: 'noopener', text: r.file || r.link }));
+      li.appendChild(document.createTextNode((r.duration ? ', ' + hms(r.duration) : '') + (r.state === 'done' ? (r.ok ? ', OK' : ', CHECK FAILED') : '') + (r.pieces ? ' · ' + r.pieces + ' pieces · dijelova' : '') + (r.note ? ' · ' + r.note : '') + ' · ' + String(r.at || '').slice(0, 16).replace('T', ' ') + ' UTC'));
+      ul.appendChild(li);
+    });
+  }
+  function loadRec(e) { if (!e) return; api('/api/admin/record?slug=' + encodeURIComponent(e.slug)).then(function (j) { if (j._status === 200 && cur && cur.slug === e.slug) fillRec(j); }); }
+  document.querySelectorAll('[data-rec]').forEach(function (c) { c.onchange = function () {
+    if (!cur) { c.checked = false; return; }
+    var on = c.checked; document.querySelectorAll('[data-rec]').forEach(function (x) { x.checked = on; x.disabled = true; });
+    post('/api/admin/record', { slug: cur.slug, on: on }).then(function (j) {
+      if (!j.ok) { $('obs-err').textContent = j.error || 'The recording switch was not saved.'; loadRec(cur); return; }
+      cur.record = on; fillRec(j); $('eok').textContent = on ? 'Recording to Google Drive: ON · Snimanje na Google Drive: UKLJUČENO' : 'Recording to Google Drive: OFF · Snimanje na Google Drive: ISKLJUČENO';
+    });
+  }; });
   function loadObs(e) {
+    document.querySelectorAll('[data-rec]').forEach(function (c) { c.checked = !!(e && e.record); c.disabled = !e; }); $('o-recs').textContent = ''; loadRec(e);
     $('obs').hidden = !e; obsVals = {}; if (!e) return;
     api('/api/admin/obs?slug=' + encodeURIComponent(e.slug)).then(function (j) { if (j._status !== 200) { $('obs-err').textContent = j.error || 'Could not load the OBS settings.'; return; } if (cur && cur.slug === e.slug) fillObs(j); });
   }

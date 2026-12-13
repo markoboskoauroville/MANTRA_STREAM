@@ -31,3 +31,5 @@ details{margin:0 0 14px}summary{cursor:pointer;color:var(--amber);margin-bottom:
 .ev .st,.ev button{flex:none;position:relative}
 @media (max-width:760px){.cp code{flex-basis:100%}.cp button{flex:1 1 auto}.ev{flex-wrap:wrap}.ev .t{flex:1 1 calc(100% - 80px)}}
 [hidden]{display:none!important}
+.sw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}.sw input{width:22px;height:22px;accent-color:#e5484d;margin:0}.sw i,.sw small{color:var(--dim);font-style:normal}
+.recsw{border:1px solid var(--edge);border-radius:12px;padding:12px 14px;margin:8px 0 16px}.recs{list-style:none;margin:8px 0 0;padding:0;font-size:14px}.recs li{padding:6px 0;border-top:1px solid var(--edge)}.recs .okr{color:#7bd88f}.recs .bad{color:#ff8a80}.recs a{word-break:break-all}

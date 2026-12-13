@@ -12,6 +12,7 @@ function clean(b, old = {}) {
   e.lang = e.lang === "en" ? "en" : "hr"; e.source = (e.source || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
   for (const k of ["replayUrl", "replayEmbed"]) { const v = (e[k] || "").trim(); e[k] = /^https:\/\/[^\s"'<>]+$/.test(v) ? v.slice(0, 600) : ""; }
   e.driveFolder = (e.driveFolder || "").trim().slice(0, 300);
+  if (typeof b.record === "boolean") e.record = b.record;   // the recording switch (also /api/admin/record)
   e.start = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(e.start || "") ? e.start : ""; e.end = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(e.end || "") ? e.end : "";
   e.startUtc = e.start ? zonedToUtc(e.start, e.tz) : null; e.endUtc = e.end ? zonedToUtc(e.end, e.tz) : null;
   return e;
@@ -34,7 +35,7 @@ export async function onRequest({ request, env }) {
   if (b.action === "create" || b.action === "duplicate") {
     const src = b.action === "duplicate" ? await getEvent(env, String(b.slug || "")) : {};
     if (!src) return json({ error: "not found" }, 404);
-    const e = clean(b.action === "duplicate" ? { ...src, ...b, status: "soon" } : b, b.action === "duplicate" ? { ...src, poster: undefined, obs: undefined } : {});
+    const e = clean(b.action === "duplicate" ? { ...src, ...b, status: "soon" } : b, b.action === "duplicate" ? { ...src, poster: undefined, obs: undefined, recordings: undefined } : {});
     delete e.obs;
     if (!e.title) return json({ error: "The stream needs a name." }, 400);
     const slug = slugify(b.newSlug || (b.action === "create" ? b.slug : "") || e.title + (b.action === "duplicate" ? "-copy" : ""));
