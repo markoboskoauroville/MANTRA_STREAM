@@ -1,4 +1,5 @@
-// THE BROADCAST TEST PAGE (/test), Marko, 13.12.2026: "an official test page for streaming ... It looks like we are in a control room of
+// THE STUDIO (/test; Marko 21.12.2026: "This is a Studio, and that's all. We don't write anything about testing" - no prose, no test words;
+// streams are tested here, not on an event page). First made 13.12.2026 as the broadcast test page: "an official test page for streaming ... It looks like we are in a control room of
 // some huge TV station ... and we are testing the stream ... people going to see the stream tonight will have a feeling we are launching
 // a new project. Put my branding there." One page with its own look, on the SAME machinery as every event page: the same state JSON,
 // the same public/event.js (follows the relay every 5 s, swaps slate and player in place, no reload), the same player module in an iframe.
@@ -11,7 +12,7 @@ const C = {
   tonight: ["Lansiramo večeras", "Launching tonight"], launch: ["Novi projekt · prijenosi uživo", "New project · live streaming"],
   room: ["Kontrolna soba", "Control room"], pgm: ["Program", "Programme"], onair: ["U eteru", "On air"],
   wait: ["Čekamo signal", "Waiting for signal"], sigOk: ["Signal stabilan", "Signal locked"], standby: ["Pripravnost", "Standby"],
-  slate: ["Probni signal", "Test signal"], signal: ["Signal", "Signal"], clock: ["Lokalno vrijeme", "Local time"], source: ["Izvor", "Source"],
+  slate: ["Studio", "Studio"], signal: ["Signal", "Signal"], clock: ["Lokalno vrijeme", "Local time"], source: ["Izvor", "Source"],
   sourceV: ["Kontrolna soba 1", "Control room 1"], chain: ["Lanac", "Chain"], chainV: ["Kamera · režija · relej · vi", "Camera · gallery · relay · you"],
   tc: ["TC", "TC"], credit: ["Pozadina je ilustracija kontrolne sobe (generirana slika), nije fotografija stvarnog studija.", "The background is an illustration of a control room (a generated picture), not a photograph of a real studio."],
 };
@@ -40,8 +41,7 @@ export function controlHtml(e, origin, preview = false, q = "") {
   <div class="tr"><span class="room-clock caps" aria-hidden="true"><i${c2("room", lang)}</i><b data-clock>--:--:--</b></span>${SWITCH(lang)}</div></header>
 <main class="desk">
   <div class="intro">
-    <div><p class="eyebrow caps"${c2(eyebrow, lang)}</p><h1${two(T.hr.title, T.en.title, lang)}</h1></div>
-    <p class="by"><span${c2("room", lang)}</span><i>·</i>Mantra Production</p>
+    <div><h1>Studio</h1></div>
   </div>
   <section class="mon" aria-label="${esc(c.title)}">
     <div class="bar barT"><span class="lbl"><b>PGM 1</b><i${c2("pgm", lang)}</i></span><span class="tally"><i></i><b${c2("onair", lang)}</b></span></div>
@@ -52,7 +52,7 @@ export function controlHtml(e, origin, preview = false, q = "") {
         <div class="id">${OM}<b>MANTRA PRODUCTION</b><span${c2("slate", lang)}</span></div>
         <div class="note"><p class="waiting caps"><i></i><span${c2("wait", lang)}</span></p>
           <p class="done" id="msg"${msgKey ? lab(msgKey, lang) : " hidden>"}</p>
-          ${e.source && e.status !== "ended" && e.status !== "replay" ? `<p class="auto" id="auto"${lab("auto", lang)}</p>` : ""}</div>
+</div>
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </section>
     </div>
@@ -65,10 +65,6 @@ export function controlHtml(e, origin, preview = false, q = "") {
     <div><dt${c2("source", lang)}</dt><dd${c2("sourceV", lang)}</dd></div>
     <div class="wide"><dt${c2("chain", lang)}</dt><dd${c2("chainV", lang)}</dd></div>
   </dl>
-  <section class="launch">
-    ${body}
-    <div class="acts"><button class="btn p" data-share type="button"${lab("share", lang)}</button><span class="url">${esc(url.replace(/^https:\/\//, ""))}</span></div>
-  </section>
 </main>
 <footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a><small${c2("credit", lang)}</small></footer>
 <script id="ev" type="application/json">${state}</script><script src="/event.js?v=8"></script><script src="/control.js?v=1"></script></body></html>`;
