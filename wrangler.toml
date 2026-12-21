@@ -5,3 +5,15 @@ compatibility_date = "2026-12-01"
 [[kv_namespaces]]
 binding = "KV"
 id = "6e1f119fdf2c4873aff9fe9c211c6c17"
+
+# "watching now": the Durable Object Worker in viewers/ (no public address)
+[[services]]
+binding = "VIEWERS"
+service = "mantra-stream-viewers"
+
+# preview deployments (branch "preview") talk to the next version of the room, so the live site is never touched by a test
+[env.preview]
+kv_namespaces = [{ binding = "KV", id = "6e1f119fdf2c4873aff9fe9c211c6c17" }]
+[[env.preview.services]]
+binding = "VIEWERS"
+service = "mantra-stream-viewers-next"

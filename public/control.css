@@ -118,7 +118,8 @@ body.cr{background:#0a0807}
   .slate .auto{font-size:13.5px}
   .bars{height:7px}
   .strip{width:var(--monw);grid-template-columns:.8fr 1fr 1.1fr 1.7fr;margin-top:32px}
-  .strip dd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .strip dd{overflow-wrap:anywhere}
+  .strip .wide dd{white-space:normal}
   .strip div{padding:18px 20px 20px;border-left:1px solid var(--line)}
   .strip dt{white-space:nowrap;letter-spacing:.2em}
   .strip div:first-child{border-left:0}

@@ -33,3 +33,21 @@ details{margin:0 0 14px}summary{cursor:pointer;color:var(--amber);margin-bottom:
 [hidden]{display:none!important}
 .sw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}.sw input{width:22px;height:22px;accent-color:#e5484d;margin:0}.sw i,.sw small{color:var(--dim);font-style:normal}
 .recsw{border:1px solid var(--edge);border-radius:12px;padding:12px 14px;margin:8px 0 16px}.recs{list-style:none;margin:8px 0 0;padding:0;font-size:14px}.recs li{padding:6px 0;border-top:1px solid var(--edge)}.recs .okr{color:#7bd88f}.recs .bad{color:#ff8a80}.recs a{word-break:break-all}
+
+/* overlays (13.12.2026) */
+.ovprev{position:relative;aspect-ratio:16/9;max-width:640px;margin:0 0 14px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1d2a3a,#3b2a1f 60%,#14161c)}
+.ovprev .ovp-l{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:rgba(255,255,255,.35);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+#ov-layer{position:absolute;inset:0;z-index:1}#ov-layer>*{position:absolute}#ov-layer img{display:block;height:auto}
+#ov-layer .ot,.ovsw .ot{font:700 1em/1 "Hanken Grotesk",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:.5em .8em .45em;white-space:nowrap;border-radius:.12em}
+.ovlist{display:grid;gap:12px}.ov{border:1px solid var(--edge);border-radius:12px;padding:14px}.ov.off{opacity:.6}
+.ov .head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.ov .head b{flex:1;min-width:120px}
+.ov .thumb{width:96px;height:54px;object-fit:contain;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/12px 12px;border-radius:4px}
+.ov .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 12px;align-items:end}
+.ov label{margin-bottom:10px}.ov input[type=color]{height:42px;padding:4px}.ov .sw{display:flex;gap:8px;align-items:center;margin:0;color:var(--fg)}.ov .sw input{width:auto;margin:0}
+.ov .acts{display:flex;gap:8px;flex-wrap:wrap}.ov button{padding:8px 14px}
+a{color:var(--amber)}
+
+/* watching now (13.12.2026) */
+.vw{flex:none;font:600 13px system-ui;color:var(--dim);padding:4px 10px;border-radius:14px;border:1px solid #3a3128;white-space:nowrap}.vw.on{color:#fff;border-color:var(--red)}.vw.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}
+.chlist{max-height:360px;overflow:auto;border:1px solid #3a3128;border-radius:8px;padding:6px 10px;margin:0 0 14px}.chm{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid #221d18;overflow-wrap:anywhere}.chm:last-child{border:0}.chm time{color:var(--dim);font-size:12px;flex:none}.chm b{flex:none}.chm span{flex:1;min-width:0}.chm button{flex:none;padding:4px 10px;font-size:12px}.chm.del span{text-decoration:line-through;color:var(--dim)}.chm i{color:var(--dim);font-size:12px;flex:none}
+.rf{border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:10px 14px 4px;margin:12px 0}.rf legend{padding:0 6px;font-weight:600}.rf legend small{display:block;font-weight:400;opacity:.75}

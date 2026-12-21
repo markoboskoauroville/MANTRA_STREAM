@@ -8,6 +8,9 @@ async function answer(env, e) {
   const due = e.status === "soon" && e.startUtc && Date.now() >= e.startUtc;   // the countdown reached zero: the player takes the stage
   if (e.status === "live" || due || (e.source && await onAir(env, e.source))) {   // or anyone publishing on the path, at any time
     const h = relayHls(env, e.source); return h ? { live: true, via: "relay", hls: h, hlsDirect: h } : { live: false, wait: true }; }
+  // a replay from Drive: the three versions through /vod/ (functions/vod/[slug]/[q].js); the player shows REPLAY and waits for a press
+  if (e.status === "replay" && (e.replayFiles || []).length) return { live: true, via: "vod", replay: true,
+    vod: e.replayFiles.map((f) => ({ q: f.q, h: f.h || 0, src: "/vod/" + e.slug + "/" + f.q + ".mp4" })), poster: e.poster ? "/poster/" + e.slug + ".jpg?v=" + e.poster : "" };
   if (e.status === "replay" && e.replayUrl) return { live: true, via: "relay", hls: e.replayUrl, replay: true };
   return { live: false, status: e.status };
 }

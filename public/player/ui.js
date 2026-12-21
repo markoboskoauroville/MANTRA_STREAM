@@ -1,5 +1,5 @@
 // COPY of SANTOSHI_BAND_SITE/live/ui.js v12, adapted 13.12.2026: no chat yet on stream.mantraproduction.org (CHAT button hidden), exit goes to the event page.
-// Full-view controls of /live/ (Marko, 15.11.2026): a big round TAP FOR SOUND in the centre on the first visit, then a row of round buttons at the
+// Full-view controls of /live/ (Marko, 15.11.2026; the centre TAP FOR SOUND removed 13.12.2026): a row of round buttons at the
 // bottom (sound drawer, chat, small window, full screen in a frame, exit). There is NO hide button (Marko, 15.11.2026): the buttons appear on a tap, click,
 // mouse move or key and fade out by themselves 5 s after the last one; a tap on the picture while they are hidden just shows them.
 // ONE module for both viewers: /live/ itself and the home page's banner, which loads this page in an iframe as /live/?p=santoshi&ui (the
@@ -22,14 +22,9 @@
   };
   function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
 
-  // 1. the centre overlay
-  var ov = document.createElement('div'); ov.id = 'ov';
-  ov.innerHTML = '<button id="big" type="button" aria-label="Tap for sound">' + svg('snd') + '<span>TAP FOR<br>SOUND</span></button>';
-  stage.appendChild(ov);
-  // the big button in the page's language (stream.mantraproduction.org, 13.12.2026; player.js knows the language)
-  function bigLang(l) { var b = ov.querySelector('#big'); b.setAttribute('aria-label', l === 'hr' ? 'Dodirni za zvuk' : 'Tap for sound'); b.querySelector('span').innerHTML = l === 'hr' ? 'DODIRNI<br>ZA ZVUK' : 'TAP FOR<br>SOUND'; }
-  bigLang(window.sbLangNow ? window.sbLangNow() : 'en'); window.addEventListener('sb-lang', function (e) { bigLang(e.detail); });
-  var hit = document.createElement('div'); hit.id = 'hit'; stage.insertBefore(hit, ov);
+  // 1. NO centre overlay any more (Marko, 13.12.2026: "I don't want this icon tab for the sound ... all the controls at the bottom, and it's just
+  // muted down there ... a speaker icon with X"). The picture starts muted; the speaker in the bottom bar shows the X and one tap there gives sound.
+  var hit = document.createElement('div'); hit.id = 'hit'; stage.appendChild(hit);
 
   // 2. the round buttons
   var bar = document.createElement('div'); bar.id = 'bar'; bar.className = 'off'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Stream controls');
@@ -45,7 +40,7 @@
   // "Zoom and move") holds ZOOM 1-3x, PAN X, PAN Y and RESET. One #v element serves HLS and the Studio ladder, so everything goes straight onto it.
   function store(k, val) { try { localStorage.setItem(k, val); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  var timer = null, entered = false;
+  var timer = null, entered = true;
   var drawers = [];
   function mkDrawer(btn, id, label, after) {
     var w = document.createElement('div'); w.className = 'sw'; bar.insertBefore(w, after === 'here' ? btn : after ? after.nextSibling : bar.firstChild); w.appendChild(btn);
@@ -92,7 +87,7 @@
   // --- quality drawer (the gear): AUTO plus every rendition the relay really sends, and the audio tracks when there are several ---
   var qd = mkDrawer(bQual, 'qd', 'Quality', 'here');
   function buildQuality() {
-    var L = P.levels ? P.levels() : [], show = P.mode && P.mode() === 'hls' && L.length > 0 && P.level() !== -2;
+    var L = P.levels ? P.levels() : [], show = P.mode && (P.mode() === 'hls' || P.mode() === 'vod') && L.length > 0 && P.level() !== -2;
     bQual.hidden = qd.w.hidden = !show; if (!show) { if (!qd.d.hidden) closeDrawers(); return; }
     var cur = P.level(), box = qd.fr; box.innerHTML = '';
     var list = document.createElement('div'); list.className = 'ql'; box.appendChild(list);
@@ -100,7 +95,8 @@
     function opt(t, on, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'vm opt'; b.textContent = t; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = function () { fn(); buildQuality(); showBar(); }; list.appendChild(b); }
     head('QUALITY');
     opt('Auto', cur === -1, function () { P.setLevel(-1); });
-    L.slice().sort(function (a, b) { return b.h - a.h; }).forEach(function (l) { opt(l.h + 'p' + (l.kbps ? ' · ' + Math.round(l.kbps / 100) / 10 + ' Mbit/s' : ''), cur === l.i, function () { P.setLevel(l.i); }); });
+    var PART = { full: 'full', half: '½', quarter: '¼' };   // a replay's three versions (21.12.2026)
+    L.slice().sort(function (a, b) { return b.h - a.h; }).forEach(function (l) { opt((l.h ? l.h + 'p' : PART[l.q] || '') + (l.q && l.h ? ' · ' + PART[l.q] : '') + (l.kbps ? ' · ' + Math.round(l.kbps / 100) / 10 + ' Mbit/s' : ''), cur === l.i, function () { P.setLevel(l.i); }); });
     if (L.length === 1) { var n = document.createElement('div'); n.className = 'qn'; n.textContent = 'The stream is sent in this one quality.'; list.appendChild(n); }
     var A = P.audioTracks ? P.audioTracks() : [];
     if (A.length > 1) { head('AUDIO'); A.forEach(function (t) { opt(t.name, P.audio() === t.i, function () { P.setAudio(t.i); }); }); }
@@ -164,6 +160,7 @@
 
   // the buttons come and go by themselves: 5 s after the last tap, click, mouse move or key (Marko, 15.11.2026). They only OVERLAY the picture: it never resizes.
   function showBar() { if (!entered) return; bar.classList.remove('off'); clearTimeout(timer); timer = setTimeout(hideBar, 5000); }
+  window.sbShowBar = function () { showBar(); };   // vod.js (the replay's seek bar) keeps the buttons up while it is used
   function hideBar() { clearTimeout(timer); bar.classList.add('off'); closeDrawers(); if (bar.contains(document.activeElement)) document.activeElement.blur(); }
   function chatOpen() { var p = document.querySelector('.sbc'); return !!p && !p.hidden; }
 
@@ -175,19 +172,15 @@
   v.addEventListener('volumechange', syncMute); syncMute();
   function setSound(on, byUser) { if (byUser) { userMuted = !on; store('sb.muted', userMuted ? '1' : '0'); } if (on && v.volume === 0) { try { v.volume = 0.5; } catch (e) {} store('sb.vol', v.volume); } P.setMuted(!on); syncMute(); syncVol(); }
 
-  var ovTimer = null;
-  function enter() {
-    entered = true; ov.classList.add('gone'); clearTimeout(ovTimer); ovTimer = setTimeout(function () { ov.hidden = true; }, 500);
-    setSound(!userMuted); showBar();   // TAP FOR SOUND gives sound, unless this viewer last chose MUTE
-  }
-  ov.addEventListener('click', enter);
-  // the browser refused sound later (a reconnect): ask again in the middle
-  window.addEventListener('sb-sound-blocked', function () { clearTimeout(ovTimer); ov.hidden = false; ov.classList.remove('gone'); entered = false; hideBar(); syncMute(); });
+  // the browser refused sound later (a reconnect): the speaker shows the X again and the bar comes up so it is seen
+  window.addEventListener('sb-sound-blocked', function () { syncMute(); showBar(); });
 
-  bMute.onclick = function () { toggleDrawer(sd); showBar(); };
+  // muted: ONE tap on the speaker gives sound; with sound it opens the volume drawer as before
+  bMute.onclick = function () { if (v.muted || v.volume === 0) { closeDrawers(); setSound(true, true); } else toggleDrawer(sd); showBar(); };
   bPan.onclick = function () { toggleDrawer(zd); showBar(); };
   vMute.onclick = function () { setSound(v.muted || v.volume === 0, true); showBar(); };
   syncVol();
+  showBar();   // the bar (with the speaker's X while muted) shows on arrival, then fades as always
   // a tap or click on the PICTURE toggles the buttons (Marko, 15.11.2026): hidden -> shown (gone again 5 s after the last interaction), shown -> hidden at
   // once with any open drawer. A drag-to-pan is not a tap. Taps on the buttons or drawers never get here (they are separate elements above the picture).
   var dragged = false, quietUntil = 0;
@@ -287,7 +280,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) showBar();   // any key brings the buttons
     var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-    if (e.key === 'Escape') { if (typing || chatOpen() || ov.hidden === false) return; if (body.classList.contains('mini')) mini(false); return; }
+    if (e.key === 'Escape') { if (typing || chatOpen()) return; if (body.classList.contains('mini')) mini(false); return; }
     if (typing) return;
     var k = e.key.toLowerCase();
     if (k === 'm' && entered) { setSound(v.muted || v.volume === 0, true); showBar(); }

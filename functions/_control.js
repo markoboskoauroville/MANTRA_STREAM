@@ -31,7 +31,7 @@ export function controlHtml(e, origin, preview = false, q = "") {
     : playing ? `<iframe class="fr" src="/player/?e=${encodeURIComponent(e.slug)}&ui&noexit" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>` : "";
   const body = e.textEn ? ["hr", "en"].map((l) => `<div class="body" data-l="${l}" lang="${l}"${l === lang ? "" : " hidden"}>${richText(T[l].text)}</div>`).join("") : `<div class="body">${richText(e.text)}</div>`;
   const desc = plain(c.text, 220);
-  const head = HEAD(c.title + " · Mantra Production", desc, url, img, `<link rel="stylesheet" href="/control.css?v=3">` + (preview || e.visibility !== "public" ? '<meta name="robots" content="noindex">' : ""), lang,
+  const head = HEAD(c.title + " · Mantra Production", desc, url, img, `<link rel="stylesheet" href="/control.css?v=4">` + (preview || e.visibility !== "public" ? '<meta name="robots" content="noindex">' : ""), lang,
     { hr: T.hr.title + " · Mantra Production", en: T.en.title + " · Mantra Production" });
   return head + `
 <body class="cr${playing ? " playing" : ""}">
@@ -71,5 +71,5 @@ export function controlHtml(e, origin, preview = false, q = "") {
   </section>
 </main>
 <footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a><small${c2("credit", lang)}</small></footer>
-<script id="ev" type="application/json">${state}</script><script src="/event.js?v=5"></script><script src="/control.js?v=1"></script></body></html>`;
+<script id="ev" type="application/json">${state}</script><script src="/event.js?v=8"></script><script src="/control.js?v=1"></script></body></html>`;
 }

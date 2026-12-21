@@ -209,3 +209,14 @@ body:not(.playing) .facts .poster{display:none}
   .card .cw{margin-top:6px}
   .empty{font-size:19px}
 }
+
+/* "N watching" beside LIVE (13.12.2026), public */
+.vw{display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.vw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vw b{font-weight:700;letter-spacing:.04em}.vw i{font-style:normal;color:var(--gold2)}
+@media (max-width:760px){.vw{font-size:10.5px;letter-spacing:.08em}.vw i{display:none}}
+
+/* Past events (21.12.2026), both layouts */
+.past{margin-top:clamp(64px,9vw,128px);padding-top:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.past>h2.small{font-weight:200;letter-spacing:-.02em;font-size:clamp(34px,4vw,52px);line-height:1.1;margin:0 0 8px}
+.past>.note{color:var(--ink2);font-size:15px;margin:0 0 clamp(28px,4vw,48px)}

@@ -2,10 +2,11 @@
 // the stream is on air, and back to "ended / will be back" when it stops (Marko, 13.12.2026: "it starts like in YouTube").
 // onAir = the relay path publishes with segments ready (functions/_onair.js). Never cached by the browser; shared 2 s at the edge.
 // A hidden event answers only a signed-in admin (the admin's preview goes live too).
-import { getEvent, json, readSession, SEC } from "../../_lib.js";
+import { getEvent, json, readSession, SEC, hasReplay } from "../../_lib.js";
 import { onAir, edgeJson } from "../../_onair.js";
-const state = async (env, e) => ({ slug: e.slug, status: e.status, onAir: e.source ? await onAir(env, e.source) : false, replay: !!(e.replayUrl || e.replayEmbed),
-  start: e.startUtc || null, updated: e.updated || null });
+import { publicOverlays } from "../../_overlay.js";
+const state = async (env, e) => ({ slug: e.slug, status: e.status, onAir: e.source ? await onAir(env, e.source) : false, replay: hasReplay(e),
+  start: e.startUtc || null, updated: e.updated || null, ov: publicOverlays(e) });
 export async function onRequestGet({ request, env, params }) {
   const slug = String(params.slug || "");
   if (!/^[a-z0-9-]{1,100}$/.test(slug)) return json({ error: "not found" }, 404);

@@ -45,16 +45,16 @@
     var f = frame(); if (f) f.remove();
     f = document.createElement('iframe'); f.className = 'fr'; f.title = ev.title; f.allowFullscreen = true;
     f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
-    f.src = '/player/?e=' + encodeURIComponent(ev.slug) + '&ui&noexit&lang=' + curLang();
+    f.src = '/player/?e=' + encodeURIComponent(ev.slug) + '&ui&noexit&lang=' + curLang() + (/[?&]dbg/.test(location.search) ? '&dbg' : '');   // &dbg: diagnostics on the picture (player/dbg.js)
     stage.appendChild(f);
     hero.hidden = true; stage.hidden = false; now.hidden = false; document.body.classList.add('playing');
-    setPill('live'); view = 'live'; seenLive = true; offs = 0;
+    setPill('live'); view = 'live'; seenLive = true; offs = 0; setTimeout(function () { if (window.msVw) msVw(); }, 3000);
     var r = stage.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * 0.6) stage.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
   function goWait(k) {   // the poster again, with a note (k: 'back' after a stream stopped, 'ended', 'waitLive', or none)
     var f = frame(); if (f) { try { f.src = 'about:blank'; } catch (e) {} f.remove(); }   // the player stops (its pagehide)
     stage.hidden = true; now.hidden = true; hero.hidden = false; document.body.classList.remove('playing');
-    view = 'wait'; label(msg, k); if (auto) auto.hidden = k === 'ended' || status === 'replay';
+    view = 'wait'; fitMode = 'closed'; fit(); if (vw) vw.hidden = true; label(msg, k); if (auto) auto.hidden = k === 'ended' || status === 'replay';
     setPill(status === 'ended' ? '' : status === 'replay' ? 'replay' : 'soon');
   }
   function apply(j) {
@@ -79,6 +79,46 @@
   window.addEventListener('focus', function () { poll(); }); window.addEventListener('online', function () { poll(true); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) poll(true); });   // back from the browser's page cache
   window.msStage = { poll: poll, view: function () { return view; } };   // for tests
+  if (/[?&]dbg/.test(location.search)) { var f0 = frame(); if (f0 && !/[?&]dbg/.test(f0.src)) f0.src = f0.src + '&dbg'; }   // diagnostics in a frame the server wrote
+
+  // ---- the chat beside / below the picture (13.12.2026): the player module (ui.js) tells its layout; the box around the frame grows so the
+  // chat gets its own room: beside the picture on a wide screen (the picture keeps 16:9 in the rest), below it on a phone (the picture keeps its size)
+  var fitMode = 'closed';
+  function fit() {
+    if (!stage) return; var box = stage.parentNode && stage.parentNode.classList.contains('screen') ? stage.parentNode : stage;
+    if (fitMode === 'closed' || view !== 'live') { box.style.aspectRatio = ''; box.style.height = ''; return; }
+    box.style.aspectRatio = 'auto';
+    box.style.height = Math.round(fitMode === 'wide' ? (box.clientWidth - 360) * 9 / 16 : box.clientWidth * 9 / 16 + 320) + 'px';
+  }
+  window.addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data || !e.data.sbChat) return; fitMode = e.data.sbChat; fit(); });
+  window.addEventListener('resize', fit);
+
+  // ---- "N watching", public (13.12.2026, Marko: "I want to see the number of viewers publicly. Everybody can see how many viewers
+  // there are"): next to LIVE (on /test beside the tally), from /api/viewers (player heartbeats counted in a Durable Object, shared 5 s
+  // at the edge), every 10 s while the stream is shown. Its own small element: a slow or failed answer only leaves the last number.
+  var vw = null, vwBusy = false;
+  function vwEl() {
+    if (vw) return vw;
+    var at = pill || document.querySelector('.tally'); if (!at) return null;
+    vw = document.createElement('span'); vw.className = 'vw'; vw.hidden = true; vw.setAttribute('aria-live', 'off');
+    vw.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b></b> <i data-hr="gleda" data-en="watching"></i>';
+    at.parentNode.insertBefore(vw, at.nextSibling); return vw;
+  }
+  function vwPoll() {
+    var e = vwEl(); if (!e) return;
+    if (view !== 'live') { e.hidden = true; return; }
+    if (vwBusy || document.hidden) return; vwBusy = true;
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    fetch('/api/viewers?slug=' + encodeURIComponent(ev.slug), { credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || typeof j.watching !== 'number' || view !== 'live') return;
+        e.querySelector('b').textContent = j.watching; var i = e.querySelector('i'); i.textContent = i.getAttribute('data-' + (curLang() === 'en' ? 'en' : 'hr'));
+        e.title = (curLang() === 'en' ? 'Watching now' : 'Gleda sada') + ': ' + j.watching; e.hidden = false;
+      }).catch(function () {}).then(function () { clearTimeout(t); vwBusy = false; });
+  }
+  window.msVw = vwPoll; setInterval(vwPoll, 10000); setTimeout(vwPoll, 1500);
+  window.addEventListener('ms-lang', function () { if (vw) { var i = vw.querySelector('i'); i.textContent = i.getAttribute('data-' + (curLang() === 'en' ? 'en' : 'hr')); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) vwPoll(); });
 
   var shares = document.querySelectorAll('[data-share]');
   Array.prototype.forEach.call(shares, function (sh) {

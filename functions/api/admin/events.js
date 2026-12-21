@@ -1,6 +1,6 @@
 // LEVEL 1 (the admin form) and LEVEL 2 (the API, Bearer key) both use this: GET the list (or ?slug= one), POST {action}:
 // create | update | delete | duplicate. Every field can be changed after creation, the slug too (the old address then 301s).
-import { json, needAdmin, slugify, RESERVED, STATUSES, VIS, zonedToUtc, getEvent, eventIndex, adminEvent, rebuildRelayKeys } from "../../_lib.js";
+import { QUALS, json, needAdmin, slugify, RESERVED, STATUSES, VIS, zonedToUtc, getEvent, eventIndex, adminEvent, rebuildRelayKeys } from "../../_lib.js";
 const FIELDS = ["title", "text", "place", "start", "end", "tz", "status", "source", "visibility", "lang", "replayUrl", "replayEmbed", "driveFolder", "titleEn", "textEn", "placeEn"];
 function clean(b, old = {}) {
   const e = { ...old };
@@ -12,7 +12,19 @@ function clean(b, old = {}) {
   e.lang = e.lang === "en" ? "en" : "hr"; e.source = (e.source || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
   for (const k of ["replayUrl", "replayEmbed"]) { const v = (e[k] || "").trim(); e[k] = /^https:\/\/[^\s"'<>]+$/.test(v) ? v.slice(0, 600) : ""; }
   e.driveFolder = (e.driveFolder || "").trim().slice(0, 300);
-  if (typeof b.record === "boolean") e.record = b.record;   // the recording switch (also /api/admin/record)
+  // the replay's three versions on Drive (full, half, quarter): a Drive link or a bare id each; the height stays when the file stays
+  if (Array.isArray(b.replayFiles)) {
+    const was = Object.fromEntries((old.replayFiles || []).map((f) => [f.q, f]));
+    e.replayFiles = b.replayFiles.map((f) => {
+      const q = String((f && f.q) || ""), raw = String((f && (f.id || f.link)) || "").trim();
+      const id = (raw.match(/\/d\/([A-Za-z0-9_-]{20,})/) || raw.match(/[?&]id=([A-Za-z0-9_-]{20,})/) || raw.match(/^([A-Za-z0-9_-]{20,})$/) || [])[1];
+      if (!QUALS.includes(q) || !id) return null;
+      const h = parseInt(f.h, 10) || (was[q] && was[q].id === id ? was[q].h : 0) || 0;
+      return { q, id, h: h > 0 && h < 10000 ? h : 0 };
+    }).filter(Boolean).filter((f, i, a) => a.findIndex((x) => x.q === f.q) === i);
+  }
+  if (typeof b.record === "boolean") e.record = b.record;
+  if (typeof b.chat === "boolean") e.chat = b.chat;   // the live chat switch (also /api/admin/chat)   // the recording switch (also /api/admin/record)
   e.start = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(e.start || "") ? e.start : ""; e.end = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(e.end || "") ? e.end : "";
   e.startUtc = e.start ? zonedToUtc(e.start, e.tz) : null; e.endUtc = e.end ? zonedToUtc(e.end, e.tz) : null;
   return e;
@@ -35,7 +47,7 @@ export async function onRequest({ request, env }) {
   if (b.action === "create" || b.action === "duplicate") {
     const src = b.action === "duplicate" ? await getEvent(env, String(b.slug || "")) : {};
     if (!src) return json({ error: "not found" }, 404);
-    const e = clean(b.action === "duplicate" ? { ...src, ...b, status: "soon" } : b, b.action === "duplicate" ? { ...src, poster: undefined, obs: undefined, recordings: undefined } : {});
+    const e = clean(b.action === "duplicate" ? { ...src, ...b, status: "soon" } : b, b.action === "duplicate" ? { ...src, poster: undefined, obs: undefined, recordings: undefined, overlays: undefined } : {});
     delete e.obs;
     if (!e.title) return json({ error: "The stream needs a name." }, 400);
     const slug = slugify(b.newSlug || (b.action === "create" ? b.slug : "") || e.title + (b.action === "duplicate" ? "-copy" : ""));
@@ -49,7 +61,7 @@ export async function onRequest({ request, env }) {
   const slug = String(b.slug || ""), old = await getEvent(env, slug);
   if (!old) return json({ error: "not found" }, 404);
   if (b.action === "delete") {
-    await Promise.all([env.KV.delete("event:" + slug), env.KV.delete("poster:" + slug)]); await saveIndex(env, (i) => i.filter((x) => x !== slug));
+    await Promise.all([env.KV.delete("event:" + slug), env.KV.delete("poster:" + slug), ...(old.overlays || []).map((o) => env.KV.delete("ovl:" + slug + ":" + o.id))]); await saveIndex(env, (i) => i.filter((x) => x !== slug));
     if (old.obs) await rebuildRelayKeys(env, { [slug]: null });
     return json({ ok: true });
   }
@@ -62,6 +74,7 @@ export async function onRequest({ request, env }) {
     if (await getEvent(env, ns)) return json({ error: "stream.mantraproduction.org/" + ns + " already exists." }, 409);
     e.slug = ns; const p = await env.KV.getWithMetadata("poster:" + slug, "arrayBuffer");
     if (p.value) await env.KV.put("poster:" + ns, p.value, { metadata: p.metadata });
+    for (const o of e.overlays || []) { const q = await env.KV.getWithMetadata("ovl:" + slug + ":" + o.id, "arrayBuffer"); if (q.value) { await env.KV.put("ovl:" + ns + ":" + o.id, q.value, { metadata: q.metadata }); await env.KV.delete("ovl:" + slug + ":" + o.id); } }
     await env.KV.put("event:" + ns, JSON.stringify(e)); await env.KV.put("moved:" + slug, ns);
     await Promise.all([env.KV.delete("event:" + slug), env.KV.delete("poster:" + slug)]); await saveIndex(env, (i) => i.map((x) => (x === slug ? ns : x)));
     if (e.obs) await rebuildRelayKeys(env, { [slug]: null, [ns]: e });

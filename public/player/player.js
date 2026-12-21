@@ -1,4 +1,4 @@
-// COPY of SANTOSHI_BAND_SITE/live/player.js v11 (15.11.2026), the one Santoshi player module, adapted for stream.mantraproduction.org
+// COPY of SANTOSHI_BAND_SITE/live/player.js v11 (15.11.2026) + 13.12.2026: a framed player never gives up (reconnects), frozen-picture watchdog, the one Santoshi player module, adapted for stream.mantraproduction.org
 // (13.12.2026): the event comes from ?e=<slug>; /api/live?c=hls&e=<slug> answers; not live → a message (no /live/closed/).
 // The Santoshi Band's own live player (15.11.2026). HLS ONLY for viewers (Marko, 15.11.2026: "I don't want to have low delay mode. Only HLS and
 // high quality, nothing real time."): the relay's HLS plays through hls.js (native on Safari without Media Source), always the TOP rendition,
@@ -16,7 +16,7 @@
   var muted = embedded ? /[?&]muted/.test(q) : !(switched && load('sb.muted') !== '1');
   if (switched) try { history.replaceState(null, '', location.pathname + q.replace(/[?&]switch\b/, function (m) { return m[0] === '?' ? '?' : ''; }).replace(/\?&/, '?').replace(/\?$/, '')); } catch (e) {}
     // Full view (opened by itself, not inside the banner): always starts silent, ui.js shows the centre TAP FOR SOUND, the round buttons and the exit.
-  var chosen = null, hls = null, mode = '', cfg = null, retry = null, gotFrames = false, hlsWatch = null, fails = 0, stalls = [];
+  var chosen = null, hls = null, mode = '', cfg = null, retry = null, gotFrames = false, hlsWatch = null, fails = 0, stalls = [], vod = null;
   function announce() { try { window.dispatchEvent(new Event('sb-levels')); } catch (e) {} }
   function setMode(m) { mode = m; try { window.dispatchEvent(new CustomEvent('sb-mode', { detail: m })); } catch (e) {} }
   // the page's language (stream.mantraproduction.org, 13.12.2026): ?lang= from the event page, then the choice remembered (ms_lang); the
@@ -38,6 +38,7 @@
   sndB.onclick = function () { v.muted = false; muted = false; v.play().catch(function () {}); sndB.hidden = true; };
   function stop() {
     if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    vod = null;
     clearTimeout(hlsWatch);
     if (window.sbStudio) window.sbStudio.stop();   // the Studio ladder (studio.js)
     v.removeAttribute('src'); v.srcObject = null; mode = '';
@@ -88,6 +89,14 @@
   // Safari's own HLS player reports a failure on the element
   v.addEventListener('error', function () { if (mode === 'hls' && !hls && v.getAttribute('src')) retryHls('native hls error ' + (v.error ? v.error.code : '')); });
   v.addEventListener('playing', function () { gotFrames = true; fails = 0; say(''); });
+  // 13.12.2026: a picture that stops moving while it should play (the stream restarted under the player, a decoder that gave up) is loaded
+  // again after 15 s; a paused video (the viewer, or a refused autoplay) is left alone
+  var lastT = -1, still = 0;
+  setInterval(function () {
+    if (mode !== 'hls' || !gotFrames || v.paused || v.ended || document.hidden) { still = 0; lastT = v.currentTime; return; }
+    if (Math.abs(v.currentTime - lastT) < 0.01) { if (++still >= 3) { still = 0; retryHls('picture frozen 15 s'); } } else still = 0;
+    lastT = v.currentTime;
+  }, 5000);
   v.addEventListener('loadeddata', function () { gotFrames = true; say(''); });
   var force = /[?&]force/.test(q);   // tests: play the relay whatever the site's live flag says
   function check() {
@@ -96,14 +105,45 @@
     return fetch('/api/live?c=hls&e=' + ev, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (force && j.relay) return { live: true, via: 'relay', whep: j.relay.whep, hls: j.relay.hls };
       if (/[?&]studio/.test(q) && j.studio) return { live: true, via: 'studio', studio: j.studio };   // tests: the Studio ladder
-      if (!j.live) { if (j.wait) { if (mode) return null; say('Waiting for the stream…'); later(start, 5000); return null; } stop(); if (!framed && ev) { location.replace('/' + ev); return null; } say('The stream has ended. Thank you for watching.'); return null; }
-      if (j.via !== 'relay' && j.via !== 'studio') { location.replace(j.view.replace(/&muted/g, '') + (muted ? '&muted' : '')); return null; }
+      // 13.12.2026 (stream.mantraproduction.org): inside the event page the PAGE decides that a stream ended (event.js removes this frame after
+      // two off-air answers); a publisher reconnect of a few seconds made this frame say "ended" and never try again, a black picture until a
+      // reload (seen on the Nothing phone: the Pixel reconnected five times in 15 min). So a framed player keeps waiting and tries again.
+      if (!j.live) { if (j.wait) { if (mode) return null; say('Waiting for the stream…'); later(start, 5000); return null; } stop();
+        if (framed && ev) { say('Waiting for the stream…'); later(start, 5000); return null; }
+        if (!framed && ev) { location.replace('/' + ev); return null; } say('The stream has ended. Thank you for watching.'); return null; }
+      if (j.via !== 'relay' && j.via !== 'studio' && j.via !== 'vod') { location.replace(j.view.replace(/&muted/g, '') + (muted ? '&muted' : '')); return null; }
       return j;
     });
   }
+  // REPLAY (Marko, 21.12.2026: "Past events ... you open the same UI, which is like streaming, but you need to press replay"). The recording
+  // comes from Google Drive through /vod/<slug>/<full|half|quarter>.mp4, three versions (full, 1/2, 1/4: "so like in YouTube one can
+  // choose"). Nothing plays until REPLAY is pressed (vod.js draws it, with the seek bar); the gear lists the three versions + Auto.
+  // The choice is remembered (sb.q = the height, or auto) like the live quality. A switch keeps the place and play/pause.
+  function vodIndex() {
+    if (chosen >= 0) return chosen;
+    var need = Math.max(v.clientHeight || 540, 270) * (window.devicePixelRatio || 1), best = 0;   // Auto: the smallest version that fills the picture
+    vod.forEach(function (f, i) { if (f.h && f.h >= need * 0.85) best = i; }); return best;
+  }
+  function toVod(j) {
+    stop(); vod = j.vod.slice().sort(function (a, b) { return b.h - a.h; }); chosen = 0;
+    var pref = load('sb.q'); if (pref === 'auto') chosen = -1; else if (pref) vod.forEach(function (f, i) { if (String(f.h) === pref) chosen = i; });
+    v.autoplay = false; v.removeAttribute('autoplay'); v.preload = 'metadata'; if (j.poster) v.poster = j.poster;
+    v.src = vod[vodIndex()].src; setMode('vod'); say(''); announce();
+  }
+  function vodSwitch(i) {
+    if (!vod) return; chosen = i; var src = vod[vodIndex()].src; if (v.getAttribute('src') === src) return announce();
+    var t = v.currentTime, paused = v.paused;
+    v.src = src; v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); try { v.currentTime = t; } catch (e) {} if (!paused) v.play().catch(function () {}); });
+    announce();
+  }
+  v.addEventListener('error', function () {   // the Drive door failed for a moment: try the same place again
+    if (mode !== 'vod' || !vod) return; var t = v.currentTime, was = !v.paused, src = v.getAttribute('src'); say('Reconnecting…');
+    later(function () { if (mode !== 'vod' || !vod) return; v.src = src; v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); say(''); try { v.currentTime = t; } catch (e) {} if (was) v.play().catch(function () {}); }); }, 3000);
+  });
   function start() {
     check().then(function (j) {
       if (!j) return; cfg = j;
+      if (j.via === 'vod') { if (mode !== 'vod') toVod(j); return; }   // a replay (21.12.2026): the three versions from Drive, waits for REPLAY
       // 15.11.2026: the HLS came through Cloudflare's cache (live.santoshiband.org, given up 17.11.2026: now the relay's door); after two failed
       // tries in a row the page reads the relay's own HLS door instead (j.hlsDirect), until a picture plays again (fails back to 0)
       if (fails >= 2 && j.hlsDirect) { console.warn('player: cached HLS failed twice, relay direct'); cfg.hls = j.hlsDirect; }
@@ -126,12 +166,21 @@
   window.sbPlayer = { video: v, setMuted: function (m) { muted = !!m; v.muted = muted; if (!muted) v.play().catch(function () {}); }, embedded: embedded,
     mode: function () { return mode; }, switched: switched,
     // the gear (ui.js): the renditions the relay really sends and the audio tracks; setLevel(-1) = Auto
-    levels: function () { return hls ? hls.levels.map(function (l, i) { return { i: i, h: l.height, kbps: Math.round((l.bitrate || 0) / 1000) }; }) : []; },
-    level: function () { return hls ? (chosen !== null ? chosen : hls.levels.length - 1) : -2; },   // the viewer's setting: -1 Auto, else a level index (the top one until chosen)
-    setLevel: function (i) { if (!hls) return; hls.currentLevel = i; chosen = i; try { localStorage.setItem('sb.q', i < 0 ? 'auto' : String(hls.levels[i].height)); } catch (e) {} announce(); },
+    levels: function () { if (mode === 'vod' && vod) return vod.map(function (f, i) { return { i: i, h: f.h, q: f.q, kbps: 0 }; }); return hls ? hls.levels.map(function (l, i) { return { i: i, h: l.height, kbps: Math.round((l.bitrate || 0) / 1000) }; }) : []; },
+    level: function () { if (mode === 'vod' && vod) return chosen; return hls ? (chosen !== null ? chosen : hls.levels.length - 1) : -2; },   // the viewer's setting: -1 Auto, else a level index (the top one until chosen)
+    setLevel: function (i) { if (mode === 'vod' && vod) { vodSwitch(i); try { localStorage.setItem('sb.q', i < 0 ? 'auto' : String(vod[i].h)); } catch (e) {} return; } if (!hls) return; hls.currentLevel = i; chosen = i; try { localStorage.setItem('sb.q', i < 0 ? 'auto' : String(hls.levels[i].height)); } catch (e) {} announce(); },
     audioTracks: function () { return hls && hls.audioTracks ? hls.audioTracks.map(function (t, i) { return { i: i, name: t.name || t.lang || ('Audio ' + (i + 1)) }; }) : []; },
     audio: function () { return hls ? hls.audioTrack : -1; },
     setAudio: function (i) { if (hls) { hls.audioTrack = i; announce(); } } };
   window.addEventListener('pagehide', stop);
+  // 13.12.2026, Firefox on ANDROID only: on the Nothing phone a new stream tab stayed black (no data, readyState 0) in 2 of 4 loads while
+  // other Firefox tabs with this player kept playing in the background (all of Firefox's tabs share one media process and the phone's
+  // hardware decoders). A tab that is not seen lets its player go and takes it up again when it is seen. Chrome and desktop: unchanged.
+  var ffAndroid = /Android/.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent), parked = false;
+  if (ffAndroid) document.addEventListener('visibilitychange', function () {
+    if (mode === 'vod') return;   // a replay is a plain MP4: it keeps its place, nothing to release
+    if (document.hidden) { if (mode || retry) { parked = true; clearTimeout(retry); stop(); } }
+    else if (parked) { parked = false; start(); }
+  });
   start();
 })();

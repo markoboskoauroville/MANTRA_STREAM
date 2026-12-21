@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin · Mantra Production Stream</title><meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=4"></head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/admin/admin.css?v=8"></head>
 <body>
 <header class="top"><a class="brand" href="/">MANTRA PRODUCTION <span>STREAM</span></a><span id="who"></span></header>
 <main>
@@ -55,6 +55,10 @@
         <label>Relay path (MediaMTX path the stream is sent to)<input id="f-source" maxlength="60" pattern="[A-Za-z0-9_-]*"></label>
         <label class="sw"><input type="checkbox" id="f-record" data-rec> <b>Record to Google Drive</b> <i>· Snimaj na Google Drive</i> <small>(saved at once · sprema se odmah; the same switch as in the OBS section)</small></label>
         <label>Google Drive folder of the recording<input id="f-driveFolder" maxlength="300" placeholder="Streams/bozicni-koncert-2026"></label>
+        <fieldset class="rf"><legend>Replay from Google Drive: three versions, like YouTube's quality choice <small>(a Drive link or file id each; the file shared "anyone with the link", auroville.community Drive). Status Replay shows it under Past events with a REPLAY button.</small></legend>
+          <label>Full (highest resolution)<input id="f-rf-full" maxlength="300" placeholder="https://drive.google.com/file/d/…/view"></label>
+          <label>Half (1/2)<input id="f-rf-half" maxlength="300"></label>
+          <label>Quarter (1/4)<input id="f-rf-quarter" maxlength="300"></label></fieldset>
         <label>Replay address (HLS .m3u8 or MP4, https)<input id="f-replayUrl" maxlength="600"></label>
         <label>Replay embed (https, e.g. a Google Drive preview link, used when there is no replay address)<input id="f-replayEmbed" maxlength="600"></label>
       </details>
@@ -97,6 +101,25 @@
       </table>
       <p class="dim small">A new key works on the relay within about a minute and the old one stops then; a stream already running is not cut. The shared app key (user <code>stream</code>) keeps working. · <span class="hr">Novi ključ radi na releju za otprilike minutu, a stari tada prestaje; prijenos koji već traje se ne prekida.</span></p>
     </section>
+    <section id="ovs" class="box" hidden aria-labelledby="ovs-h">
+      <h2 id="ovs-h">Overlays over the picture <span class="hr">· Grafike preko slike</span></h2>
+      <p class="dim small">Shown to every viewer over the picture (phone, computer, full screen), never fading. Each one can be changed at any time; changes reach open pages within about 10 seconds. · <span class="hr">Vide ih svi gledatelji preko slike (mobitel, računalo, cijeli zaslon). Svaku možeš uvijek promijeniti; otvorene stranice to vide za desetak sekundi.</span></p>
+      <div class="ovprev" id="ov-prev" aria-label="Preview of the picture with its overlays"><div id="ov-layer"></div><span class="ovp-l">16:9 · preview · pregled</span></div>
+      <div class="acts"><button type="button" id="ov-addimg">+ Picture (PNG) · Slika</button><button type="button" id="ov-addtxt" class="ghost">+ Text tag · Natpis</button>
+        <input id="ov-file" type="file" accept="image/png,image/webp,image/jpeg" hidden></div>
+      <p class="err" id="ov-err" role="alert"></p><p class="ok" id="ov-ok" role="status"></p>
+      <div id="ov-list" class="ovlist"></div>
+    </section>
+    <section id="chs" class="box" hidden aria-labelledby="chs-h">
+      <h2 id="chs-h">Live chat <span class="hr">· Chat uživo</span></h2>
+      <p class="dim small">Viewers open CHAT in the player, give a name and write while the stream is on air. Every message is kept; each stream's chat is a text file (Zoom style) below, and goes beside the recording on Drive when recording is on. · <span class="hr">Gledatelji otvore CHAT u playeru, upišu ime i pišu dok traje prijenos. Sve se poruke čuvaju; chat svakog prijenosa je tekstualna datoteka ispod, a uz snimku na Driveu kad je snimanje uključeno.</span></p>
+      <label class="sw"><input type="checkbox" id="ch-on"> <b>Chat open</b> <i>· Chat otvoren</i> <small>(saved at once, open chats close at once · sprema se odmah)</small></label>
+      <p class="err" id="ch-err" role="alert"></p>
+      <h3>Messages of this stream <span class="hr">· Poruke ovog prijenosa</span> <small class="dim" id="ch-cnt"></small></h3>
+      <div id="ch-list" class="chlist"></div>
+      <h3>Chat files <span class="hr">· Datoteke chata</span></h3>
+      <ul class="recs" id="ch-files"></ul>
+    </section>
   </div>
   <div id="t-account" class="tab" hidden>
     <form id="pwf" class="box narrow"><h2>Change my password</h2>
@@ -123,4 +146,4 @@
   </div>
 </section>
 </main>
-<script src="/admin/admin.js?v=4"></script></body></html>
+<script src="/admin/admin.js?v=8"></script></body></html>
