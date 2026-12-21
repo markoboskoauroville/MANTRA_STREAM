@@ -32,7 +32,7 @@ export function controlHtml(e, origin, preview = false, q = "") {
     : playing ? `<iframe class="fr" src="/player/?e=${encodeURIComponent(e.slug)}&ui&noexit" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>` : "";
   const body = e.textEn ? ["hr", "en"].map((l) => `<div class="body" data-l="${l}" lang="${l}"${l === lang ? "" : " hidden"}>${richText(T[l].text)}</div>`).join("") : `<div class="body">${richText(e.text)}</div>`;
   const desc = plain(c.text, 220);
-  const head = HEAD(c.title + " · Mantra Production", desc, url, img, `<link rel="stylesheet" href="/control.css?v=4">` + (preview || e.visibility !== "public" ? '<meta name="robots" content="noindex">' : ""), lang,
+  const head = HEAD(c.title + " · Mantra Production", desc, url, img, `<link rel="stylesheet" href="/control.css?v=5">` + (preview || e.visibility !== "public" ? '<meta name="robots" content="noindex">' : ""), lang,
     { hr: T.hr.title + " · Mantra Production", en: T.en.title + " · Mantra Production" });
   return head + `
 <body class="cr${playing ? " playing" : ""}">
@@ -40,9 +40,7 @@ export function controlHtml(e, origin, preview = false, q = "") {
 <header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a>
   <div class="tr"><span class="room-clock caps" aria-hidden="true"><i${c2("room", lang)}</i><b data-clock>--:--:--</b></span>${SWITCH(lang)}</div></header>
 <main class="desk">
-  <div class="intro">
-    <div><h1>Studio</h1></div>
-  </div>
+  <h1 class="sr-only">Studio</h1>
   <section class="mon" aria-label="${esc(c.title)}">
     <div class="bar barT"><span class="lbl"><b>PGM 1</b><i${c2("pgm", lang)}</i></span><span class="tally"><i></i><b${c2("onair", lang)}</b></span></div>
     <div class="screen">
