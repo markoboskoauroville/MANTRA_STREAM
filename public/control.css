@@ -117,7 +117,7 @@ body.cr{background:#0a0807}
   .slate .done{font-size:18px;margin:0}
   .slate .auto{font-size:13.5px}
   .bars{height:7px}
-  .strip{width:var(--monw);grid-template-columns:.8fr 1fr 1.1fr 1.7fr;margin-top:32px}
+  .strip{width:var(--monw);grid-template-columns:.8fr 1.1fr 1.7fr;margin-top:32px}
   .strip dd{overflow-wrap:anywhere}
   .strip .wide dd{white-space:normal}
   .strip div{padding:18px 20px 20px;border-left:1px solid var(--line)}
@@ -165,7 +165,6 @@ body.cr{background:#0a0807}
   .strip dt{margin-bottom:10px;font-size:9.5px}
   .strip dd{font-size:17px}
   .strip .wide{display:none}
-  .strip div:nth-child(3){grid-column:1/-1}
   .launch{padding:32px 0 56px}
   .launch .acts{margin-top:28px;flex-direction:column;align-items:stretch;gap:16px}
   .launch .btn{height:52px}

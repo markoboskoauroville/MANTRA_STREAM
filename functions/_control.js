@@ -1,10 +1,10 @@
-// THE STUDIO (/test; Marko 21.12.2026: "This is a Studio, and that's all. We don't write anything about testing" - no prose, no test words;
+// THE STUDIO (/studio, was /test until 21.12.2026; Marko 21.12.2026: "This is a Studio, and that's all. We don't write anything about testing" - no prose, no test words;
 // streams are tested here, not on an event page). First made 13.12.2026 as the broadcast test page: "an official test page for streaming ... It looks like we are in a control room of
 // some huge TV station ... and we are testing the stream ... people going to see the stream tonight will have a feeling we are launching
 // a new project. Put my branding there." One page with its own look, on the SAME machinery as every event page: the same state JSON,
 // the same public/event.js (follows the relay every 5 s, swaps slate and player in place, no reload), the same player module in an iframe.
 // What is different is only the dress: the room behind (an illustration, said so in the credits), a programme monitor with a slate,
-// a tally light, a timecode and the local clock (public/control.js), the signal line WAITING FOR SIGNAL → ON AIR (CSS on body.playing).
+// a tally light, the control-room clock and the timecode (public/control.js), the signal line WAITING FOR SIGNAL → ON AIR (CSS on body.playing).
 // Title and text are the event's own (admin form / API), so Marko can change every word; the labels of the room are here.
 import { esc } from "./_lib.js";
 import { L, OM, HEAD, SWITCH, two, lab, inLang, pickLang, richText, plain } from "./_page.js";
@@ -32,7 +32,7 @@ export function controlHtml(e, origin, preview = false, q = "") {
     : playing ? `<iframe class="fr" src="/player/?e=${encodeURIComponent(e.slug)}&ui&noexit" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>` : "";
   const body = e.textEn ? ["hr", "en"].map((l) => `<div class="body" data-l="${l}" lang="${l}"${l === lang ? "" : " hidden"}>${richText(T[l].text)}</div>`).join("") : `<div class="body">${richText(e.text)}</div>`;
   const desc = plain(c.text, 220);
-  const head = HEAD(c.title + " · Mantra Production", desc, url, img, `<link rel="stylesheet" href="/control.css?v=5">` + (preview || e.visibility !== "public" ? '<meta name="robots" content="noindex">' : ""), lang,
+  const head = HEAD(c.title + " · Mantra Production", desc, url, img, `<link rel="stylesheet" href="/control.css?v=7">` + (preview || e.visibility !== "public" ? '<meta name="robots" content="noindex">' : ""), lang,
     { hr: T.hr.title + " · Mantra Production", en: T.en.title + " · Mantra Production" });
   return head + `
 <body class="cr${playing ? " playing" : ""}">
@@ -57,13 +57,7 @@ export function controlHtml(e, origin, preview = false, q = "") {
     <div class="bar barB"><span class="tc"><i${c2("tc", lang)}</i><b data-tc>--:--:--:--</b></span><span class="sig"><i></i><b class="s-wait"${c2("wait", lang)}</b><b class="s-ok"${c2("sigOk", lang)}</b></span><span class="fmt">HD · HLS</span></div>
   </section>
   <i id="now" hidden></i>
-  <dl class="strip">
-    <div><dt${c2("signal", lang)}</dt><dd><b class="s-wait"${c2("standby", lang)}</b><b class="s-ok"${c2("onair", lang)}</b></dd></div>
-    <div><dt${c2("clock", lang)}</dt><dd data-clock>--:--:--</dd></div>
-    <div><dt${c2("source", lang)}</dt><dd${c2("sourceV", lang)}</dd></div>
-    <div class="wide"><dt${c2("chain", lang)}</dt><dd${c2("chainV", lang)}</dd></div>
-  </dl>
 </main>
 <footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a></footer>
-<script id="ev" type="application/json">${state}</script><script src="/event.js?v=8"></script><script src="/control.js?v=1"></script></body></html>`;
+<script id="ev" type="application/json">${state}</script><script src="/event.js?v=8"></script><script src="/control.js?v=2"></script></body></html>`;
 }

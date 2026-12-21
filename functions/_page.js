@@ -67,11 +67,11 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 export const SWITCH = (lang) => `<div class="lang" role="group" aria-label="Jezik / Language">${LANGS.map((l) => `<button type="button" data-set="${l}" lang="${l}" aria-pressed="${l === lang}" aria-label="${l === "hr" ? "Hrvatski" : "English"}">${l.toUpperCase()}</button>`).join("<i aria-hidden=\"true\"></i>")}</div>`;
 // STUDIO (Marko, 21.12.2026): "this part which is stream test should be at the top line. Link, only link ... the last link at the top,
 // and then it will open this stream test page" (the virtual studio, /test). Last item of the top line on every page.
-const TOP = (lang, pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a><div class="tr">${pill}${SWITCH(lang)}<a class="studio-link" href="/test">Studio</a></div></header>`;
+const TOP = (lang, pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a><div class="tr">${pill}${SWITCH(lang)}<a class="studio-link" href="/studio">Studio</a></div></header>`;
 const FOOT = `<footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a></footer>`;
 import { controlHtml } from "./_control.js";
 // a page with its own look (functions/_control.js): the broadcast test page, a TV control room on launch night (Marko, 13.12.2026)
-const THEMED = { test: (...a) => controlHtml(...a) };
+const THEMED = { studio: (...a) => controlHtml(...a), test: (...a) => controlHtml(...a) };   // /test became /studio 21.12.2026 (old address 301s)
 export function eventHtml(e, origin, preview = false, q = "") {
   if (THEMED[e.slug]) return THEMED[e.slug](e, origin, preview, q);
   const lang = pickLang(e, q), t = labels(e, lang), url = origin + "/" + e.slug, img = e.poster ? origin + "/poster/" + e.slug + ".jpg?v=" + e.poster : "";
@@ -124,7 +124,7 @@ export function homeHtml(list, origin, q = "") {
   // make it without any image so people click on the link and they come to the Restream page or stream page, whatever is available."
   // Text rows, no posters: the name, the date, and on the right LIVE / Coming soon / Replay. The stream test is not in the list: it is the
   // Studio link in the top line. /home.js keeps the pills current and moves a row that goes on air to the top (every 5 s).
-  const rows = list.filter((e) => e.slug !== "test");
+  const rows = list.filter((e) => e.slug !== "studio" && e.slug !== "test");
   const pill = (e) => e.onAir ? `<span class="pill live"${lab("live", lang)}</span>` : e.status === "replay" ? `<span class="pill"${lab("replay", lang)}</span>` : e.status === "ended" ? `<span class="pill" hidden></span>` : `<span class="pill soon"${lab("soon", lang)}</span>`;
   const items = (arr) => arr.map((e) => `<a class="card evrow" href="/${esc(e.slug)}" data-slug="${esc(e.slug)}" data-status="${esc(e.status)}"><span class="cw"${two(when(e, "hr"), when(e, "en"), lang)}</span><span class="ct"${two(e.title, e.titleEn || e.title, lang)}</span>${pill(e)}</a>`).join("\n");
   const isPast = (e) => !e.onAir && (e.status === "replay" || e.status === "ended");
