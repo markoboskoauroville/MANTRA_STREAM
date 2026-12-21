@@ -20,7 +20,7 @@
       var cards = document.querySelectorAll('.card[data-slug]');
       for (var i = cards.length - 1; i >= 0; i--) {
         var c = cards[i], s = c.getAttribute('data-slug'), st = (j.status || {})[s] || c.getAttribute('data-status');
-        var k = on[s] ? 'live' : s === 'test' ? 'studio' : st === 'replay' ? 'replay' : st === 'ended' ? '' : 'soon';   // the stream test card: STREAM TEST, never a date or Coming soon
+        var k = on[s] ? 'live' : st === 'replay' ? 'replay' : st === 'ended' ? '' : 'soon';   // the stream test card: STREAM TEST, never a date or Coming soon
         if (c.getAttribute('data-k') !== k) { setPill(c.querySelector('.pill'), k); c.setAttribute('data-k', k); }
         if (on[s] && grid.firstElementChild !== c) grid.insertBefore(c, grid.firstElementChild);
       }

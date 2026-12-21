@@ -62,10 +62,12 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=10"><script src="/lang.js?v=1"></script>${extra}</head>`;
+<link rel="stylesheet" href="/site.css?v=11"><script src="/lang.js?v=1"></script>${extra}</head>`;
 // the switch: two buttons, the current one pressed; one tap changes every label on the page (lang.js)
 export const SWITCH = (lang) => `<div class="lang" role="group" aria-label="Jezik / Language">${LANGS.map((l) => `<button type="button" data-set="${l}" lang="${l}" aria-pressed="${l === lang}" aria-label="${l === "hr" ? "Hrvatski" : "English"}">${l.toUpperCase()}</button>`).join("<i aria-hidden=\"true\"></i>")}</div>`;
-const TOP = (lang, pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a><div class="tr">${pill}${SWITCH(lang)}</div></header>`;
+// STUDIO (Marko, 21.12.2026): "this part which is stream test should be at the top line. Link, only link ... the last link at the top,
+// and then it will open this stream test page" (the virtual studio, /test). Last item of the top line on every page.
+const TOP = (lang, pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a><div class="tr">${pill}${SWITCH(lang)}<a class="studio-link" href="/test">Studio</a></div></header>`;
 const FOOT = `<footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a></footer>`;
 import { controlHtml } from "./_control.js";
 // a page with its own look (functions/_control.js): the broadcast test page, a TV control room on launch night (Marko, 13.12.2026)
@@ -118,22 +120,19 @@ ${FOOT}
 }
 export function homeHtml(list, origin, q = "") {
   const lang = pickLang(null, q);
-  // a card's pill says LIVE only while its stream is on air (e.onAir from index.js); /home.js keeps the pills and the order current every 5 s
-  // the STREAM TEST card (Marko, 21.12.2026): "It should be displayed, but without additional text. There is no date. There is no coming
-  // soon. Instead of coming soon, in the same font and look, just write stream test." A click opens the virtual studio (/test). LIVE stays.
-  const STUDIO = (e) => e.slug === "test";
-  const pill = (e) => STUDIO(e) && !e.onAir ? `<span class="pill studio"${lab("studio", lang)}</span>` : e.onAir ? `<span class="pill live"${lab("live", lang)}</span>` : e.status === "replay" ? `<span class="pill"${lab("replay", lang)}</span>` : e.status === "ended" ? `<span class="pill" hidden></span>` : `<span class="pill soon"${lab("soon", lang)}</span>`;
-  const cards = (arr) => arr.map((e) => `<a class="card" href="/${esc(e.slug)}" data-slug="${esc(e.slug)}" data-status="${esc(e.status)}">${e.poster ? `<img src="/poster/${esc(e.slug)}.jpg?v=${e.poster}" alt="" loading="lazy" width="1080" height="1350">` : "<div class=\"noimg\"></div>"}
-    ${pill(e)}
-    ${STUDIO(e) ? "" : `<span class="ct"${two(e.title, e.titleEn || e.title, lang)}</span><span class="cw"${two(when(e, "hr"), when(e, "en"), lang)}</span>`}</a>`).join("\n");
-  // PAST EVENTS (Marko, 21.12.2026: "when you come to the page, it will say past events. It will list this concert"): an event that has ended
-  // or has a replay, and is not on air, goes below; the rest (coming, live) stays on top. A past card with a replay shows REPLAY.
-  const isPast = (e) => !e.onAir && !STUDIO(e) && (e.status === "replay" || e.status === "ended");
-  const up = list.filter((e) => !isPast(e)), past = list.filter(isPast);
-  const pastBlock = past.length ? `<section class="past" aria-labelledby="pastH"><h2 class="small" id="pastH"${lab("past", lang)}</h2><p class="note"${lab("pastNote", lang)}</p><div class="grid">${cards(past)}</div></section>` : "";
+  // THE LIST OF EVENTS (Marko, 21.12.2026): "First thing when people land in the site, they need to see the list of the events, past events ...
+  // make it without any image so people click on the link and they come to the Restream page or stream page, whatever is available."
+  // Text rows, no posters: the name, the date, and on the right LIVE / Coming soon / Replay. The stream test is not in the list: it is the
+  // Studio link in the top line. /home.js keeps the pills current and moves a row that goes on air to the top (every 5 s).
+  const rows = list.filter((e) => e.slug !== "test");
+  const pill = (e) => e.onAir ? `<span class="pill live"${lab("live", lang)}</span>` : e.status === "replay" ? `<span class="pill"${lab("replay", lang)}</span>` : e.status === "ended" ? `<span class="pill" hidden></span>` : `<span class="pill soon"${lab("soon", lang)}</span>`;
+  const items = (arr) => arr.map((e) => `<a class="card evrow" href="/${esc(e.slug)}" data-slug="${esc(e.slug)}" data-status="${esc(e.status)}"><span class="cw"${two(when(e, "hr"), when(e, "en"), lang)}</span><span class="ct"${two(e.title, e.titleEn || e.title, lang)}</span>${pill(e)}</a>`).join("\n");
+  const isPast = (e) => !e.onAir && (e.status === "replay" || e.status === "ended");
+  const up = rows.filter((e) => !isPast(e)), past = rows.filter(isPast);
+  const block = (key, arr, id) => arr.length ? `<section class="evlist" aria-labelledby="${id}"><h2 class="small" id="${id}"${lab(key, lang)}</h2><div class="grid list">${items(arr)}</div></section>` : "";
   return HEAD("Mantra Production · Stream", L[lang].homeDesc, origin + "/", "", "", lang) + `
-<body>${TOP(lang)}<main class="home"><h1 class="small"${lab("home", lang)}</h1>${up.length ? `<div class="grid">${cards(up)}</div>` : `<p class="empty"${lab("none", lang)}</p>`}${pastBlock}</main>
-${FOOT}${list.length ? '<script src="/home.js?v=3"></script>' : ""}</body></html>`;
+<body>${TOP(lang)}<main class="home">${block("home", up, "upH")}${block("past", past, "pastH")}${rows.length ? "" : `<p class="empty"${lab("none", lang)}</p>`}</main>
+${FOOT}${rows.length ? '<script src="/home.js?v=4"></script>' : ""}</body></html>`;
 }
 export const notFound = (origin, q = "") => { const lang = pickLang(null, q); return new Response(HEAD("404 · Mantra Production Stream", "", origin + "/", "", '<meta name="robots" content="noindex">', lang) +
   `<body>${TOP(lang)}<main class="home"><h1 class="small">404</h1><p class="empty"${lab("missing", lang)}</p></main>${FOOT}</body></html>`,
