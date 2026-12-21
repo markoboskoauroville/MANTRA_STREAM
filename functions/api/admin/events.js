@@ -20,7 +20,8 @@ function clean(b, old = {}) {
       const id = (raw.match(/\/d\/([A-Za-z0-9_-]{20,})/) || raw.match(/[?&]id=([A-Za-z0-9_-]{20,})/) || raw.match(/^([A-Za-z0-9_-]{20,})$/) || [])[1];
       if (!QUALS.includes(q) || !id) return null;
       const h = parseInt(f.h, 10) || (was[q] && was[q].id === id ? was[q].h : 0) || 0;
-      return { q, id, h: h > 0 && h < 10000 ? h : 0 };
+      const dur = was[q] && was[q].id === id ? was[q].dur || 0 : 0;
+      return { q, id, h: h > 0 && h < 10000 ? h : 0, dur };
     }).filter(Boolean).filter((f, i, a) => a.findIndex((x) => x.q === f.q) === i);
   }
   if (typeof b.record === "boolean") e.record = b.record;

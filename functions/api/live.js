@@ -10,7 +10,7 @@ async function answer(env, e) {
     const h = relayHls(env, e.source); return h ? { live: true, via: "relay", hls: h, hlsDirect: h } : { live: false, wait: true }; }
   // a replay from Drive: the three versions through /vod/ (functions/vod/[slug]/[q].js); the player shows REPLAY and waits for a press
   if (e.status === "replay" && (e.replayFiles || []).length) return { live: true, via: "vod", replay: true,
-    vod: e.replayFiles.map((f) => ({ q: f.q, h: f.h || 0, src: "/vod/" + e.slug + "/" + f.q + ".mp4" })), poster: e.poster ? "/poster/" + e.slug + ".jpg?v=" + e.poster : "" };
+    vod: e.replayFiles.map((f) => ({ q: f.q, h: f.h || 0, src: "/vod/" + e.slug + "/" + f.q + ".mp4" })), dur: Math.max(0, ...e.replayFiles.map((f) => f.dur || 0)), poster: e.replayPoster ? "/poster/" + e.slug + "-replay.jpg?v=" + e.replayPoster : e.poster ? "/poster/" + e.slug + ".jpg?v=" + e.poster : "" };
   if (e.status === "replay" && e.replayUrl) return { live: true, via: "relay", hls: e.replayUrl, replay: true };
   return { live: false, status: e.status };
 }

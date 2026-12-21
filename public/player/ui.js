@@ -94,9 +94,10 @@
     function head(t) { var h = document.createElement('div'); h.className = 'fl qh'; h.textContent = t; list.appendChild(h); }
     function opt(t, on, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'vm opt'; b.textContent = t; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = function () { fn(); buildQuality(); showBar(); }; list.appendChild(b); }
     head('QUALITY');
-    opt('Auto', cur === -1, function () { P.setLevel(-1); });
+    var now = P.vodNow ? P.vodNow() : -1, nl = now >= 0 && L[now] ? (L[now].h ? L[now].h + 'p' : '') : '';
+    opt('Auto' + (cur === -1 && nl ? ' (' + nl + ')' : ''), cur === -1, function () { P.setLevel(-1); });
     var PART = { full: 'full', half: '½', quarter: '¼' };   // a replay's three versions (21.12.2026)
-    L.slice().sort(function (a, b) { return b.h - a.h; }).forEach(function (l) { opt((l.h ? l.h + 'p' : PART[l.q] || '') + (l.q && l.h ? ' · ' + PART[l.q] : '') + (l.kbps ? ' · ' + Math.round(l.kbps / 100) / 10 + ' Mbit/s' : ''), cur === l.i, function () { P.setLevel(l.i); }); });
+    L.slice().sort(function (a, b) { return (b.h - a.h) || (a.i - b.i); }).forEach(function (l) { opt((l.h ? l.h + 'p' : (PART[l.q] || '').replace(/^f/, 'F')) + (l.q && l.h ? ' · ' + PART[l.q] : '') + (l.kbps ? ' · ' + Math.round(l.kbps / 100) / 10 + ' Mbit/s' : ''), cur === l.i, function () { P.setLevel(l.i); }); });
     if (L.length === 1) { var n = document.createElement('div'); n.className = 'qn'; n.textContent = 'The stream is sent in this one quality.'; list.appendChild(n); }
     var A = P.audioTracks ? P.audioTracks() : [];
     if (A.length > 1) { head('AUDIO'); A.forEach(function (t) { opt(t.name, P.audio() === t.i, function () { P.setAudio(t.i); }); }); }

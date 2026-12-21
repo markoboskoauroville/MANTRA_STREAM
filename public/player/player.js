@@ -22,7 +22,7 @@
   // the page's language (stream.mantraproduction.org, 13.12.2026): ?lang= from the event page, then the choice remembered (ms_lang); the
   // event page tells a switch through window.sbLang(l). The messages are written in English here and translated on the way out.
   var HR = { 'Connecting to the stream…': 'Povezivanje s prijenosom…', 'Reconnecting…': 'Ponovno povezivanje…', 'Waiting for the stream…': 'Čekamo prijenos…',
-    'The stream has ended. Thank you for watching.': 'Prijenos je završio. Hvala što ste gledali.', 'Tap for sound': 'Dodirni za zvuk' };
+    'The stream has ended. Thank you for watching.': 'Prijenos je završio. Hvala što ste gledali.', 'Changing quality…': 'Mijenjam kvalitetu…', 'The recording is not reachable right now. Try again later.': 'Snimka trenutačno nije dostupna. Pokušajte malo kasnije.', 'Tap for sound': 'Dodirni za zvuk' };
   var lang = (q.match(/[?&]lang=(hr|en)/) || [])[1] || load('ms_lang') || 'hr', said = '';
   function tr(t) { return lang === 'hr' && HR[t] ? HR[t] : t; }
   function say(t) { said = t || ''; msg.textContent = tr(said); msg.hidden = !t; }
@@ -117,28 +117,51 @@
   }
   // REPLAY (Marko, 21.12.2026: "Past events ... you open the same UI, which is like streaming, but you need to press replay"). The recording
   // comes from Google Drive through /vod/<slug>/<full|half|quarter>.mp4, three versions (full, 1/2, 1/4: "so like in YouTube one can
-  // choose"). Nothing plays until REPLAY is pressed (vod.js draws it, with the seek bar); the gear lists the three versions + Auto.
-  // The choice is remembered (sb.q = the height, or auto) like the live quality. A switch keeps the place and play/pause.
+  // choose"). Nothing plays until REPLAY is pressed (vod.js draws it, with the seek bar); the gear lists Auto + the three versions.
+  // Fable's review (21.12.2026) applied: the default is Auto (by the picture's height, looked at again on resize / full screen, one step
+  // down after 2 stalls in 30 s); the replay's choice has its own key sb.vq (a replay choice never lowers a live stream); nothing is
+  // fetched before the press (preload none, the length comes from the event); the poster goes at the first picture; a Drive failure is
+  // tried 3 times (3, 8, 20 s) at the last good place, then one version lower once, then a message with TRY AGAIN.
+  var QORD = { full: 0, half: 1, quarter: 2 }, vodTries = 0, vodDown = false, lastGood = 0, stallT = [], autoT = null;
   function vodIndex() {
     if (chosen >= 0) return chosen;
     var need = Math.max(v.clientHeight || 540, 270) * (window.devicePixelRatio || 1), best = 0;   // Auto: the smallest version that fills the picture
-    vod.forEach(function (f, i) { if (f.h && f.h >= need * 0.85) best = i; }); return best;
+    vod.forEach(function (f, i) { if (f.h && f.h >= need * 0.85) best = i; });
+    return Math.min(vod.length - 1, best + (vodAutoDown || 0));
+  }
+  var vodAutoDown = 0;
+  function vodLoad(src, t, play_) {
+    v.src = src;
+    v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); try { if (t) v.currentTime = t; } catch (e) {} if (play_) v.play().catch(function () {}); });
   }
   function toVod(j) {
-    stop(); vod = j.vod.slice().sort(function (a, b) { return b.h - a.h; }); chosen = 0;
-    var pref = load('sb.q'); if (pref === 'auto') chosen = -1; else if (pref) vod.forEach(function (f, i) { if (String(f.h) === pref) chosen = i; });
-    v.autoplay = false; v.removeAttribute('autoplay'); v.preload = 'metadata'; if (j.poster) v.poster = j.poster;
+    stop(); vod = j.vod.slice().sort(function (a, b) { return (QORD[a.q] || 0) - (QORD[b.q] || 0); }); chosen = -1;
+    var pref = load('sb.vq'); if (pref && pref !== 'auto') vod.forEach(function (f, i) { if (f.q === pref) chosen = i; });
+    v.autoplay = false; v.removeAttribute('autoplay'); v.preload = 'none'; if (j.poster) v.poster = j.poster;
+    window.sbVodInfo = { dur: j.dur || 0 };
+    vodTries = 0; vodDown = false; lastGood = 0; vodAutoDown = 0;
     v.src = vod[vodIndex()].src; setMode('vod'); say(''); announce();
   }
   function vodSwitch(i) {
     if (!vod) return; chosen = i; var src = vod[vodIndex()].src; if (v.getAttribute('src') === src) return announce();
-    var t = v.currentTime, paused = v.paused;
-    v.src = src; v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); try { v.currentTime = t; } catch (e) {} if (!paused) v.play().catch(function () {}); });
+    say('Changing quality…'); var t = v.currentTime, paused = v.paused;
+    vodLoad(src, t, !paused); v.addEventListener('playing', function f() { v.removeEventListener('playing', f); say(''); }); if (paused) v.addEventListener('seeked', function f() { v.removeEventListener('seeked', f); say(''); });
     announce();
   }
-  v.addEventListener('error', function () {   // the Drive door failed for a moment: try the same place again
-    if (mode !== 'vod' || !vod) return; var t = v.currentTime, was = !v.paused, src = v.getAttribute('src'); say('Reconnecting…');
-    later(function () { if (mode !== 'vod' || !vod) return; v.src = src; v.addEventListener('loadedmetadata', function f() { v.removeEventListener('loadedmetadata', f); say(''); try { v.currentTime = t; } catch (e) {} if (was) v.play().catch(function () {}); }); }, 3000);
+  window.sbVodRetry = function () { if (!vod) return; vodTries = 0; say(''); try { window.dispatchEvent(new Event('sb-vod-ok')); } catch (e) {} vodLoad(vod[vodIndex()].src, lastGood, true); };
+  v.addEventListener('timeupdate', function () { if (mode === 'vod' && v.currentTime > 0) { lastGood = v.currentTime; if (vodTries && !v.paused) vodTries = 0; } });
+  v.addEventListener('playing', function () { if (mode === 'vod') { v.removeAttribute('poster'); say(''); } });
+  v.addEventListener('waiting', function () {   // Auto steps down one version after 2 stalls inside 30 s
+    if (mode !== 'vod' || chosen >= 0 || !vod || v.seeking) return; var n = Date.now(); stallT = stallT.filter(function (x) { return n - x < 30000; }); stallT.push(n);
+    if (stallT.length >= 2 && vodIndex() < vod.length - 1) { stallT = []; vodAutoDown++; var src = vod[vodIndex()].src; console.warn('player: replay stalls, Auto one step down'); vodLoad(src, v.currentTime, true); announce(); }
+  });
+  function autoAgain() { clearTimeout(autoT); autoT = setTimeout(function () { if (mode === 'vod' && vod && chosen < 0 && !vodAutoDown) { var src = vod[vodIndex()].src; if (v.getAttribute('src') !== src && v.currentTime > 0) vodLoad(src, v.currentTime, !v.paused); else if (v.getAttribute('src') !== src) v.src = src; announce(); } }, 600); }
+  window.addEventListener('resize', autoAgain); document.addEventListener('fullscreenchange', autoAgain);
+  v.addEventListener('error', function () {   // the Drive door failed: try the same place again, then lower, then a message
+    if (mode !== 'vod' || !vod) return; var was = !v.paused || lastGood > 0, src = v.getAttribute('src');
+    if (vodTries < 3) { var wait = [3000, 8000, 20000][vodTries++]; say('Reconnecting…'); later(function () { if (mode === 'vod' && vod) vodLoad(src, lastGood, was); }, wait); return; }
+    if (!vodDown && vodIndex() < vod.length - 1) { vodDown = true; vodTries = 0; if (chosen >= 0) chosen++; else vodAutoDown++; announce(); say('Reconnecting…'); vodLoad(vod[vodIndex()].src, lastGood, was); return; }
+    say('The recording is not reachable right now. Try again later.'); try { window.dispatchEvent(new Event('sb-vod-fail')); } catch (e) {}
   });
   function start() {
     check().then(function (j) {
@@ -167,8 +190,9 @@
     mode: function () { return mode; }, switched: switched,
     // the gear (ui.js): the renditions the relay really sends and the audio tracks; setLevel(-1) = Auto
     levels: function () { if (mode === 'vod' && vod) return vod.map(function (f, i) { return { i: i, h: f.h, q: f.q, kbps: 0 }; }); return hls ? hls.levels.map(function (l, i) { return { i: i, h: l.height, kbps: Math.round((l.bitrate || 0) / 1000) }; }) : []; },
+    vodNow: function () { return vod ? vodIndex() : -1; },
     level: function () { if (mode === 'vod' && vod) return chosen; return hls ? (chosen !== null ? chosen : hls.levels.length - 1) : -2; },   // the viewer's setting: -1 Auto, else a level index (the top one until chosen)
-    setLevel: function (i) { if (mode === 'vod' && vod) { vodSwitch(i); try { localStorage.setItem('sb.q', i < 0 ? 'auto' : String(vod[i].h)); } catch (e) {} return; } if (!hls) return; hls.currentLevel = i; chosen = i; try { localStorage.setItem('sb.q', i < 0 ? 'auto' : String(hls.levels[i].height)); } catch (e) {} announce(); },
+    setLevel: function (i) { if (mode === 'vod' && vod) { vodAutoDown = 0; vodSwitch(i); try { localStorage.setItem('sb.vq', i < 0 ? 'auto' : vod[i].q); } catch (e) {} return; } if (!hls) return; hls.currentLevel = i; chosen = i; try { localStorage.setItem('sb.q', i < 0 ? 'auto' : String(hls.levels[i].height)); } catch (e) {} announce(); },
     audioTracks: function () { return hls && hls.audioTracks ? hls.audioTracks.map(function (t, i) { return { i: i, name: t.name || t.lang || ('Audio ' + (i + 1)) }; }) : []; },
     audio: function () { return hls ? hls.audioTrack : -1; },
     setAudio: function (i) { if (hls) { hls.audioTrack = i; announce(); } } };
