@@ -64,6 +64,6 @@ export function controlHtml(e, origin, preview = false, q = "") {
     <div class="wide"><dt${c2("chain", lang)}</dt><dd${c2("chainV", lang)}</dd></div>
   </dl>
 </main>
-<footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a><small${c2("credit", lang)}</small></footer>
+<footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a></footer>
 <script id="ev" type="application/json">${state}</script><script src="/event.js?v=8"></script><script src="/control.js?v=1"></script></body></html>`;
 }
