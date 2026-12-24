@@ -3,8 +3,8 @@
 // event is live or has a replay; before that it is the poster with "Coming soon" and the start time.
 import { esc, hasReplay } from "./_lib.js";
 export const L = {
-  hr: { soon: "Uskoro", soonLong: "Prijenos uživo uskoro", starts: "Početak prijenosa", live: "Uživo", ended: "Prijenos je završio. Hvala što ste gledali.", replay: "Snimka", in: "za", d: "d", watch: "Gledaj", share: "Podijeli", copied: "Poveznica kopirana", place: "Mjesto", locale: "hr-HR", livein: "Uživo za", days: "dana", hours: "sati", mins: "minuta", cal: "Dodaj u kalendar", now: "Počinje sada", stream: "Prijenos uživo", streamShort: "Prijenos", replayOf: "Snimka prijenosa", fDate: "Datum", fTime: "Vrijeme", home: "Prijenosi uživo", studio: "Stream test", past: "Prošli događaji", pastNote: "Snimke prijenosa. Otvori i pritisni Pokreni snimku.", none: "Trenutačno nema najavljenih prijenosa.", missing: "Ovaj prijenos ne postoji.", homeDesc: "Prijenosi uživo, Mantra Production.", back: "Prijenos je prekinut. Kad se nastavi, slika će se ovdje pojaviti sama.", waitLive: "Prijenos počinje za koji trenutak. Slika će se ovdje pojaviti sama.", auto: "Kad prijenos počne, pokrenut će se ovdje sam. Stranicu ne treba osvježavati." },
-  en: { soon: "Coming soon", soonLong: "Live stream coming soon", starts: "Stream starts", live: "Live", ended: "The stream has ended. Thank you for watching.", replay: "Replay", in: "in", d: "d", watch: "Watch", share: "Share", copied: "Link copied", place: "Place", locale: "en-GB", livein: "Live in", days: "days", hours: "hours", mins: "minutes", cal: "Add to calendar", now: "Starting now", stream: "Live stream", streamShort: "Stream", replayOf: "Replay of the stream", fDate: "Date", fTime: "Time", home: "Live streams", studio: "Stream test", past: "Past events", pastNote: "Recordings of the streams. Open one and press Replay.", none: "No streams announced right now.", missing: "This stream does not exist.", homeDesc: "Live streams by Mantra Production.", back: "The stream has stopped. When it continues, the picture will appear here by itself.", waitLive: "The stream starts in a moment. The picture will appear here by itself.", auto: "When the stream starts, it plays right here by itself. No need to refresh the page." },
+  hr: { artists: "Izvođači", artistsDesc: "Izvođači božićnog koncerta, Mantra Production.", videoSoon: "Video uskoro", soon: "Uskoro", soonLong: "Prijenos uživo uskoro", starts: "Početak prijenosa", live: "Uživo", ended: "Prijenos je završio. Hvala što ste gledali.", replay: "Snimka", in: "za", d: "d", watch: "Gledaj", share: "Podijeli", copied: "Poveznica kopirana", place: "Mjesto", locale: "hr-HR", livein: "Uživo za", days: "dana", hours: "sati", mins: "minuta", cal: "Dodaj u kalendar", now: "Počinje sada", stream: "Prijenos uživo", streamShort: "Prijenos", replayOf: "Snimka prijenosa", fDate: "Datum", fTime: "Vrijeme", home: "Prijenosi uživo", studio: "Stream test", past: "Prošli događaji", pastNote: "Snimke prijenosa. Otvori i pritisni Pokreni snimku.", none: "Trenutačno nema najavljenih prijenosa.", missing: "Ovaj prijenos ne postoji.", homeDesc: "Prijenosi uživo, Mantra Production.", back: "Prijenos je prekinut. Kad se nastavi, slika će se ovdje pojaviti sama.", waitLive: "Prijenos počinje za koji trenutak. Slika će se ovdje pojaviti sama.", auto: "Kad prijenos počne, pokrenut će se ovdje sam. Stranicu ne treba osvježavati." },
+  en: { artists: "Artists", artistsDesc: "The artists of the Christmas concert, Mantra Production.", videoSoon: "Video coming soon", soon: "Coming soon", soonLong: "Live stream coming soon", starts: "Stream starts", live: "Live", ended: "The stream has ended. Thank you for watching.", replay: "Replay", in: "in", d: "d", watch: "Watch", share: "Share", copied: "Link copied", place: "Place", locale: "en-GB", livein: "Live in", days: "days", hours: "hours", mins: "minutes", cal: "Add to calendar", now: "Starting now", stream: "Live stream", streamShort: "Stream", replayOf: "Replay of the stream", fDate: "Date", fTime: "Time", home: "Live streams", studio: "Stream test", past: "Past events", pastNote: "Recordings of the streams. Open one and press Replay.", none: "No streams announced right now.", missing: "This stream does not exist.", homeDesc: "Live streams by Mantra Production.", back: "The stream has stopped. When it continues, the picture will appear here by itself.", waitLive: "The stream starts in a moment. The picture will appear here by itself.", auto: "When the stream starts, it plays right here by itself. No need to refresh the page." },
 };
 const LANGS = ["hr", "en"];
 // TWO LANGUAGES ON EVERY PAGE (13.12.2026): the switch HR | EN sits at the top right. The server writes the page in one language
@@ -62,7 +62,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=11"><script src="/lang.js?v=1"></script>${extra}</head>`;
+<link rel="stylesheet" href="/site.css?v=12"><script src="/lang.js?v=1"></script>${extra}</head>`;
 // the switch: two buttons, the current one pressed; one tap changes every label on the page (lang.js)
 export const SWITCH = (lang) => `<div class="lang" role="group" aria-label="Jezik / Language">${LANGS.map((l) => `<button type="button" data-set="${l}" lang="${l}" aria-pressed="${l === lang}" aria-label="${l === "hr" ? "Hrvatski" : "English"}">${l.toUpperCase()}</button>`).join("<i aria-hidden=\"true\"></i>")}</div>`;
 // STUDIO (Marko, 21.12.2026): "this part which is stream test should be at the top line. Link, only link ... the last link at the top,
@@ -70,6 +70,7 @@ export const SWITCH = (lang) => `<div class="lang" role="group" aria-label="Jezi
 const TOP = (lang, pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a><div class="tr">${pill}${SWITCH(lang)}<a class="studio-link" href="/studio">Studio</a></div></header>`;
 const FOOT = `<footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a></footer>`;
 import { controlHtml } from "./_control.js";
+import { ARTISTS, videoSlug } from "./_artists.js";
 // a page with its own look (functions/_control.js): the broadcast test page, a TV control room on launch night (Marko, 13.12.2026)
 const THEMED = { studio: (...a) => controlHtml(...a), test: (...a) => controlHtml(...a) };   // /test became /studio 21.12.2026 (old address 301s)
 export function eventHtml(e, origin, preview = false, q = "") {
@@ -133,6 +134,18 @@ export function homeHtml(list, origin, q = "") {
   return HEAD("Mantra Production · Stream", L[lang].homeDesc, origin + "/", "", "", lang) + `
 <body>${TOP(lang)}<main class="home">${block("home", up, "upH")}${block("past", past, "pastH")}${rows.length ? "" : `<p class="empty"${lab("none", lang)}</p>`}</main>
 ${FOOT}${rows.length ? '<script src="/home.js?v=4"></script>' : ""}</body></html>`;
+}
+// /artists (24.12.2026): the words and the videos are in _artists.js. The descriptions are English, so the page opens in English.
+export function artistsHtml(origin, q = "") {
+  const lang = pickLang({ lang: "en" }, q), url = origin + "/artists", tit = (l) => L[l].artists + " · Mantra Production";
+  const row = (a) => { const v = videoSlug(a.video);
+    return `<article class="artist"><div class="words"><h2>${esc(a.name)}</h2><p lang="en">${esc(a.text)}</p></div>
+  <div class="stage">${v ? `<iframe class="fr" src="/player/?e=${v}&ui&noexit" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(a.name)}"></iframe>` : `<p class="wait caps"${lab("videoSoon", lang)}</p>`}</div></article>`; };
+  return HEAD(tit(lang), L[lang].artistsDesc, url, "", "", lang, { hr: tit("hr"), en: tit("en") }) + `
+<body>${TOP(lang)}<main class="home artists"><h1 class="small"${lab("artists", lang)}</h1>
+${ARTISTS.map(row).join("\n")}
+</main>
+${FOOT}</body></html>`;
 }
 export const notFound = (origin, q = "") => { const lang = pickLang(null, q); return new Response(HEAD("404 · Mantra Production Stream", "", origin + "/", "", '<meta name="robots" content="noindex">', lang) +
   `<body>${TOP(lang)}<main class="home"><h1 class="small">404</h1><p class="empty"${lab("missing", lang)}</p></main>${FOOT}</body></html>`,

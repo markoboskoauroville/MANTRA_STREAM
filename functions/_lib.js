@@ -70,7 +70,7 @@ export function slugify(t) {
   return String(t || "").replace(/[čćšžđČĆŠŽĐ]/g, (ch) => map[ch]).normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 }
-export const RESERVED = new Set(["admin", "fonts", "api", "player", "poster", "favicon.ico", "favicon.svg", "favicon.png", "robots.txt", "sitemap.xml", "index.html", "apple-touch-icon.png", "site.css", "event.js", "room", "ovl", "vod"]);
+export const RESERVED = new Set(["admin", "fonts", "api", "player", "poster", "favicon.ico", "favicon.svg", "favicon.png", "robots.txt", "sitemap.xml", "index.html", "apple-touch-icon.png", "site.css", "event.js", "room", "ovl", "vod", "artists"]);
 // a replay: from Drive (replayFiles, three versions, /vod/), an HLS/MP4 address (replayUrl) or an embed (replayEmbed)
 export const hasReplay = (e) => !!(e && (e.replayUrl || e.replayEmbed || (e.replayFiles || []).length));
 export const QUALS = ["full", "half", "quarter"];
