@@ -27,9 +27,8 @@ h1{font-family:var(--sans);font-weight:200;letter-spacing:-.035em;margin:0;text-
 
 .top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;white-space:nowrap}
-.brand svg{width:22px;height:22px;flex:none;fill:var(--gold)}
-.brand b{font:600 11.5px/1 var(--sans);letter-spacing:.26em}
-.brand span{font:300 11.5px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold2);padding-left:12px;border-left:1px solid var(--line2)}
+.brand .logo{height:52px;width:auto;flex:none;display:block}   /* logotype v5, the sizes of mantraproduction.org */
+.brand span{font:300 11.5px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold2);padding-left:12px;border-left:1px solid var(--line2);position:relative;top:10px}   /* on the baseline of the word in the logotype */
 .pill{display:inline-flex;align-items:center;gap:8px;font:600 11.5px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold2)}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;border:1px solid var(--gold)}
 .pill.live{color:var(--ink)}
@@ -101,8 +100,7 @@ body:not(.playing) .facts .poster{display:none}
 .body .row+p:not(.row){margin-top:16px}
 
 .foot{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:16px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px;letter-spacing:.04em;text-align:center}
-.foot svg{width:28px;height:28px;fill:var(--gold);opacity:.9}
-.foot b{font:600 11.5px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--ink)}
+.foot .logo{height:52px;width:auto}
 .foot a{color:var(--ink3)}
 
 .card{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}
@@ -164,11 +162,12 @@ body:not(.playing) .facts .poster{display:none}
    the two actions wait in a bar under the thumb. While it plays: the picture edge to edge, then the name. ───────── */
 @media (max-width:760px){
   :root{--pad:20px}
-  .top{padding:0 var(--pad);height:56px}
+  .top{padding:8px var(--pad);flex-wrap:wrap;row-gap:0}   /* two rows: the logotype with STREAM, then state, language, Studio */
+  .tr{margin-left:auto}
   .brand{gap:10px}
-  .brand b,.brand span,.pill{font-size:10.5px;letter-spacing:.2em}
-  .brand b{display:none}                            /* phone header: the mark, STREAM, the state, the language */
-  .brand span{padding-left:0;border-left:0;color:var(--ink);font-weight:600}
+  .brand span,.pill{font-size:10.5px;letter-spacing:.2em}
+  .brand .logo{height:40px}                         /* phone header: the logotype, STREAM, the state, the language */
+  .brand span{padding-left:0;border-left:0;color:var(--ink);font-weight:600;top:7px}
   .tr{gap:8px}
   .lang{margin-right:-8px}
   .ev,.home{padding:0 var(--pad)}

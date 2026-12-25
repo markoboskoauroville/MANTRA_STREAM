@@ -7,7 +7,7 @@
 // a tally light, the control-room clock and the timecode (public/control.js), the signal line WAITING FOR SIGNAL → ON AIR (CSS on body.playing).
 // Title and text are the event's own (admin form / API), so Marko can change every word; the labels of the room are here.
 import { esc } from "./_lib.js";
-import { L, OM, HEAD, SWITCH, two, lab, inLang, pickLang, richText, plain } from "./_page.js";
+import { L, LOGO, HEAD, SWITCH, two, lab, inLang, pickLang, richText, plain } from "./_page.js";
 const C = {
   tonight: ["Lansiramo večeras", "Launching tonight"], launch: ["Novi projekt · prijenosi uživo", "New project · live streaming"],
   room: ["Kontrolna soba", "Control room"], pgm: ["Program", "Programme"], onair: ["U eteru", "On air"],
@@ -32,12 +32,12 @@ export function controlHtml(e, origin, preview = false, q = "") {
     : playing ? `<iframe class="fr" src="/player/?e=${encodeURIComponent(e.slug)}&ui&noexit" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(c.title)}"></iframe>` : "";
   const body = e.textEn ? ["hr", "en"].map((l) => `<div class="body" data-l="${l}" lang="${l}"${l === lang ? "" : " hidden"}>${richText(T[l].text)}</div>`).join("") : `<div class="body">${richText(e.text)}</div>`;
   const desc = plain(c.text, 220);
-  const head = HEAD(c.title + " · Mantra Production", desc, url, img, `<link rel="stylesheet" href="/control.css?v=7">` + (preview || e.visibility !== "public" ? '<meta name="robots" content="noindex">' : ""), lang,
+  const head = HEAD(c.title + " · Mantra Production", desc, url, img, `<link rel="stylesheet" href="/control.css?v=8">` + (preview || e.visibility !== "public" ? '<meta name="robots" content="noindex">' : ""), lang,
     { hr: T.hr.title + " · Mantra Production", en: T.en.title + " · Mantra Production" });
   return head + `
 <body class="cr${playing ? " playing" : ""}">
 <div class="room" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="/room/control-room-phone.webp?v=1"><img src="/room/control-room-desktop.webp?v=1" alt=""></picture></div>
-<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a>
+<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${LOGO}<span>Stream</span></a>
   <div class="tr"><span class="room-clock caps" aria-hidden="true"><i${c2("room", lang)}</i><b data-clock>--:--:--</b></span>${SWITCH(lang)}</div></header>
 <main class="desk">
   <h1 class="sr-only">Studio</h1>
@@ -47,7 +47,7 @@ export function controlHtml(e, origin, preview = false, q = "") {
       <section class="stage" id="stage"${playing ? "" : " hidden"}>${player}</section>
       <section class="slate" id="hero"${playing ? " hidden" : ""}>
         <div class="card" aria-hidden="true"><i class="ring"></i><i class="ch"></i><i class="cv"></i><i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i></div>
-        <div class="id">${OM}<b>MANTRA PRODUCTION</b><span${c2("slate", lang)}</span></div>
+        <div class="id">${LOGO}<span${c2("slate", lang)}</span></div>
         <div class="note"><p class="waiting caps"><i></i><span${c2("wait", lang)}</span></p>
           <p class="done" id="msg"${msgKey ? lab(msgKey, lang) : " hidden>"}</p>
 </div>
@@ -58,6 +58,6 @@ export function controlHtml(e, origin, preview = false, q = "") {
   </section>
   <i id="now" hidden></i>
 </main>
-<footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a></footer>
+<footer class="foot">${LOGO}<a href="https://mantraproduction.org">mantraproduction.org</a></footer>
 <script id="ev" type="application/json">${state}</script><script src="/event.js?v=8"></script><script src="/control.js?v=2"></script></body></html>`;
 }

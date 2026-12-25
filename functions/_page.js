@@ -50,8 +50,8 @@ export function richText(s) {
   return out.join("\n");
 }
 export function plain(s, n) { const t = String(s || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; }
-// the Om of Mantra Production (the mark of mantraproduction.org), drawn in the page's gold
-export const OM = '<svg viewBox="-37 -954 962 962" aria-hidden="true"><path transform="scale(1,-1)" d="M502 816Q502 837 516.5 851.5Q531 866 552 866Q572 866 587.0 851.5Q602 837 602 816Q602 795 587.0 780.5Q572 766 552 766Q531 766 516.5 780.5Q502 795 502 816ZM759 833Q736 732 682.5 690.5Q629 649 553 649Q481 649 427.0 693.5Q373 738 339 833L408 856Q434 786 468.0 751.0Q502 716 555 716Q613 716 641.5 753.5Q670 791 686 858ZM470 218Q470 148 424.5 114.0Q379 80 312 80Q226 80 159.0 144.0Q92 208 29 356L100 382Q143 276 193.0 214.5Q243 153 305 153Q343 153 367.0 170.5Q391 188 391 227Q391 264 370.5 293.0Q350 322 318 347Q291 342 260 341L255 411Q323 413 351.5 435.0Q380 457 380 494Q380 530 356.5 546.0Q333 562 302 562Q265 562 235.0 552.0Q205 542 171 525L146 594Q172 608 210.5 620.0Q249 632 298 632Q376 632 417.5 593.0Q459 554 459 495Q459 455 440.5 423.0Q422 391 385 370Q401 356 415.5 350.0Q430 344 446 344Q466 344 482.0 355.5Q498 367 516 396L546 443Q581 499 616.0 523.0Q651 547 705 547Q743 547 778.0 528.5Q813 510 835.5 470.5Q858 431 858 368Q858 287 810.5 239.0Q763 191 683 191Q637 191 603.0 208.5Q569 226 537 254L586 307Q609 286 632.0 274.0Q655 262 686 262Q721 262 749.5 288.5Q778 315 778 369Q778 421 756.5 448.5Q735 476 702 476Q674 476 654.0 459.0Q634 442 610 401L583 357Q561 320 532.5 297.0Q504 274 457 274Q470 246 470 218Z"/></svg>';
+// his logotype v5 (the mark of mantraproduction.org), one byte copy of the approved file: public/logotype_v5.svg (25.12.2026)
+export const LOGO = '<img class="logo" src="/logotype_v5.svg" alt="Mantra Production" width="2000" height="620">';
 export const HEAD = (title, desc, url, img, extra = "", lang = "hr", titles = null) => `<!doctype html>
 <html lang="${lang}" data-default="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title${titles ? ` data-hr="${esc(titles.hr)}" data-en="${esc(titles.en)}"` : ""}>${esc(title)}</title><meta name="description" content="${esc(desc)}">
@@ -62,13 +62,13 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=12"><script src="/lang.js?v=1"></script>${extra}</head>`;
+<link rel="stylesheet" href="/site.css?v=13"><script src="/lang.js?v=1"></script>${extra}</head>`;
 // the switch: two buttons, the current one pressed; one tap changes every label on the page (lang.js)
 export const SWITCH = (lang) => `<div class="lang" role="group" aria-label="Jezik / Language">${LANGS.map((l) => `<button type="button" data-set="${l}" lang="${l}" aria-pressed="${l === lang}" aria-label="${l === "hr" ? "Hrvatski" : "English"}">${l.toUpperCase()}</button>`).join("<i aria-hidden=\"true\"></i>")}</div>`;
 // STUDIO (Marko, 21.12.2026): "this part which is stream test should be at the top line. Link, only link ... the last link at the top,
 // and then it will open this stream test page" (the virtual studio, /test). Last item of the top line on every page.
-const TOP = (lang, pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${OM}<b>MANTRA PRODUCTION</b><span>Stream</span></a><div class="tr">${pill}${SWITCH(lang)}<a class="studio-link" href="/studio">Studio</a></div></header>`;
-const FOOT = `<footer class="foot">${OM}<b>Mantra Production</b><a href="https://mantraproduction.org">mantraproduction.org</a></footer>`;
+const TOP = (lang, pill = "") => `<header class="top"><a class="brand" href="/" aria-label="Mantra Production Stream">${LOGO}<span>Stream</span></a><div class="tr">${pill}${SWITCH(lang)}<a class="studio-link" href="/studio">Studio</a></div></header>`;
+const FOOT = `<footer class="foot">${LOGO}<a href="https://mantraproduction.org">mantraproduction.org</a></footer>`;
 import { controlHtml } from "./_control.js";
 import { ARTISTS, videoSlug } from "./_artists.js";
 // a page with its own look (functions/_control.js): the broadcast test page, a TV control room on launch night (Marko, 13.12.2026)

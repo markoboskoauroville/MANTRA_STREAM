@@ -15,7 +15,7 @@ export const ARTISTS = [
   { name: "Vasyl Ros",
     text: "Multi-instrumentalist with a deep passion for sound healing and the host of this musical gathering.",
     video: "" },
-  { name: "Artur",
+  { name: "Artur Pylypchuk",
     text: "A passionate creator and traveller who has spent nearly a decade exploring the handpan and playing across Europe. In recent years, he has dedicated himself to researching and crafting this extraordinary instrument.",
     video: "" },
 ];

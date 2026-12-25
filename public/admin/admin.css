@@ -1,7 +1,7 @@
 :root{--bg:#07080b;--fg:#f1e8d8;--dim:#a39a8a;--amber:#e8a33d;--red:#ff4d3d;--card:#11131a;--edge:rgba(255,255,255,.16)}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.5 system-ui,-apple-system,sans-serif}
 .top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--edge)}
-.brand{color:var(--fg);text-decoration:none;font:700 14px system-ui;letter-spacing:.18em}.brand span{color:var(--amber)}#who{color:var(--dim);font-size:14px}
+.brand{color:var(--fg);text-decoration:none;font:700 14px system-ui;letter-spacing:.18em}.brand span{color:var(--amber)}.brand{display:flex;align-items:flex-end;gap:10px}.brand .logo{height:40px;width:auto}#who{color:var(--dim);font-size:14px}
 main{max-width:1000px;margin:0 auto;padding:18px}
 .box{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:20px;margin-bottom:18px}.narrow{max-width:420px;margin:40px auto}
 h1,h2{margin:0 0 14px}h3{margin:22px 0 8px}
